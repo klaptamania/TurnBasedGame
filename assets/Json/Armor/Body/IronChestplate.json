@@ -4,6 +4,7 @@
   "requiredDex": 0,
   "requiredInt": 0,
   "physicalDef": 5,
+  "poise":  10,
   "magicalDef": 0,
   "type": "Body"
 }

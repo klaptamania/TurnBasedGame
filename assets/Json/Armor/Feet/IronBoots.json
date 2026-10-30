@@ -4,6 +4,7 @@
   "requiredDex": 0,
   "requiredInt": 0,
   "physicalDef": 3,
+  "poise":  7,
   "magicalDef": 0,
   "type": "Feet"
 }

@@ -22,6 +22,7 @@ public class Entity implements Gacha {
     int maxHp, hp;
     int con, dex, intel, str, wis;
     int conBonus, dexBonus, intelBonus, strBonus, wisBonus;
+    int maxPoise = 0, currentPoise;
 
     int skillPoint, spRegen, maxSkillPoint;
 
@@ -250,6 +251,10 @@ public class Entity implements Gacha {
             }
         }
 
+        //Setup for poise
+        maxPoise = Math.round(calculateStats(getCon(), 0.45f));
+
+        //load armor && update poise
         if (armorPaths != null) {
             for (String armorPath : armorPaths) {
                 if (armorPath == null || armorPath.isEmpty()) continue;
@@ -272,6 +277,7 @@ public class Entity implements Gacha {
                             armor[4] = temp;
                             break;
                     }
+                    maxPoise += temp.getPoise();
                 }
             }
         }
@@ -330,6 +336,9 @@ public class Entity implements Gacha {
 
             skillCastSpeed = (100 - percent) / 100f;
         }
+
+        //Get current poise
+        currentPoise = maxPoise;
     }
 
     public void removeStatus(String name) {

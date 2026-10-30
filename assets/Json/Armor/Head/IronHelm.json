@@ -4,5 +4,6 @@
   "requiredDex": 0,
   "requiredInt": 0,
   "physicalDef": 2,
+  "poise":  3,
   "type": "Head"
 }

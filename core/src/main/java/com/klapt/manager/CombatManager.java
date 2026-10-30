@@ -20,6 +20,8 @@ import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EntityRenderer;
+import com.klapt.rendering.MoveRendering;
+import com.klapt.skill.MoveEffect;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.QuickGacha;
 
@@ -42,7 +44,6 @@ public class CombatManager {
     Table actionTimeTable;
     Label pTimeLabel, oTimeLabel;
     Label pStateLabel, oStateLabel;
-    String actionTimeText = "Player: %.2f  |   Opponent: %.2f\n%15s  |   %15s";
 
     public CombatManager(float width, float height) {
         this.width = width;
@@ -54,13 +55,12 @@ public class CombatManager {
 
         Skin skin = Main.getAm().getSkin();
 
-        // Tách thành 4 Label riêng lẻ
         pTimeLabel = new Label("Player: 0.00", skin);
         oTimeLabel = new Label("Opponent: 0.00", skin);
         pStateLabel = new Label("IDLE", skin);
         oStateLabel = new Label("IDLE", skin);
 
-        actionTimeTable  = new Table();
+        actionTimeTable = new Table();
         actionTimeTable.setFillParent(true);
         actionTimeTable.top().right().pad(10);
 
@@ -81,7 +81,7 @@ public class CombatManager {
             public void clicked(InputEvent event, float x, float y) {
                 if (stage.getRoot().findActor("SkillSelection") != null) {
                     showPlayerUI();
-                }else if(stage.getRoot().findActor("MoveSelectionTable") != null){
+                } else if (stage.getRoot().findActor("MoveSelectionTable") != null) {
                     showPlayerUI();
                 }
             }
@@ -125,7 +125,7 @@ public class CombatManager {
         if (skillString != null && skillString.startsWith("SkillActivation ")) {
             int skillIndex = Integer.parseInt(skillString.substring("SkillActivation ".length()).trim());
             skill = entity.getAllSkill().get(skillIndex);
-        }else if (skillString != null && skillString.startsWith("MoveActivation ")) {
+        } else if (skillString != null && skillString.startsWith("MoveActivation ")) {
             int skillIndex = Integer.parseInt(skillString.substring("MoveActivation ".length()).trim());
             skill = entity.getMoveSet().get(skillIndex);
         }
@@ -170,6 +170,17 @@ public class CombatManager {
     }
 
     private void actionTimeProcessor(float deltaTime) {
+
+        if (!player.getMove().isEmpty() && !MoveRendering.effectsAnim.containsKey("P:" + player.getMove()) && getSkillFromMove(player).getType().contentEquals("Move")) {
+            System.out.println(getSkillFromMove(player).getName());
+            MoveRendering.effectsAnim.put("P:" + player.getMove(), new MoveEffect(player.getX(), player.getY(), getSkillFromMove(player).getName(), player));
+        }
+
+        if (!opponent.getMove().isEmpty() && !MoveRendering.effectsAnim.containsKey("O:" + opponent.getMove()) && getSkillFromMove(opponent).getType().contentEquals("Move")) {
+            MoveRendering.effectsAnim.put("O:" + opponent.getMove(), new MoveEffect(opponent.getX(), opponent.getY(), getSkillFromMove(opponent).getName(), opponent));
+        }
+
+
         System.out.printf("[ATTENTION first] Player: %f | Opponent: %f\n", player.getActionTime(), opponent.getActionTime());
         updateLabelText();
         //Get skill of two
@@ -186,6 +197,7 @@ public class CombatManager {
         //Get cast time
         float pSCastTime = (pSkill != null) ? pSkill.getSkillCastSpeed() + pActionTime : 0;
         float oSCastTime = (oSkill != null) ? oSkill.getSkillCastSpeed() + oActionTime : 0;
+
         System.out.printf("[ATTENTION cast Time] Player cast time: %f | Opponent cast time: %f\n", pSCastTime, oSCastTime);
 
         //Comparing
@@ -197,10 +209,10 @@ public class CombatManager {
                 firstTake = opponent;
                 secondTake = player;
             } else {                            //if both
-                if(MathUtils.randomBoolean()){
+                if (MathUtils.randomBoolean()) {
                     firstTake = player;
                     secondTake = opponent;
-                }else{
+                } else {
                     firstTake = opponent;
                     secondTake = player;
                 }
@@ -213,20 +225,20 @@ public class CombatManager {
                 isTurnPrepared = true;
                 return;
             }
-        }else{
+        } else {
             // Check if both are recovery
-            if(player.isThisState(Entity.State.RECOVERY) && opponent.isThisState(Entity.State.RECOVERY)){
+            if (player.isThisState(Entity.State.RECOVERY) && opponent.isThisState(Entity.State.RECOVERY)) {
                 float min = Math.min(player.getActionTime(), opponent.getActionTime());
                 player.setActionTime(player.getActionTime() - min);
                 opponent.setActionTime(opponent.getActionTime() - min);
 
-                if(player.getActionTime() == 0 && opponent.getActionTime() != 0){
+                if (player.getActionTime() == 0 && opponent.getActionTime() != 0) {
                     currentState = CombatState.START_TURN;
                     player.setCurrentState(Entity.State.IDLE);
-                }else if(player.getActionTime() != 0 && opponent.getActionTime() == 0){
+                } else if (player.getActionTime() != 0 && opponent.getActionTime() == 0) {
                     currentState = CombatState.ENEMY_THINKING;
                     opponent.setCurrentState(Entity.State.IDLE);
-                }else{
+                } else {
                     currentState = CombatState.START_TURN;
                     opponent.setCurrentState(Entity.State.IDLE);
                     player.setCurrentState(Entity.State.IDLE);
@@ -242,12 +254,12 @@ public class CombatManager {
             oActionTime = opponent.getActionTime();
 
             // Check if opponent recovered while player is still casting
-            if(player.isThisState(Entity.State.CASTING) && opponent.isThisState(Entity.State.RECOVERY)){
-                if(pActionTime == 0){
+            if (player.isThisState(Entity.State.CASTING) && opponent.isThisState(Entity.State.RECOVERY)) {
+                if (pActionTime == 0) {
                     pActionTime = getSkillFromMove(player).getSkillCastSpeed();
                 }
 
-                if(oActionTime - pActionTime <= 0){
+                if (oActionTime - pActionTime <= 0) {
                     currentState = CombatState.ENEMY_THINKING;
                     player.setActionTime(player.getActionTime() - Math.abs(oActionTime));
 
@@ -263,12 +275,12 @@ public class CombatManager {
                 }
             }
             // Check if player recovered while opponent is still casting
-            if(player.isThisState(Entity.State.RECOVERY) && opponent.isThisState(Entity.State.CASTING)){
-                if(oActionTime == 0){
+            if (player.isThisState(Entity.State.RECOVERY) && opponent.isThisState(Entity.State.CASTING)) {
+                if (oActionTime == 0) {
                     oActionTime = getSkillFromMove(opponent).getSkillCastSpeed();
                 }
 
-                if(pActionTime - oActionTime <= 0){
+                if (pActionTime - oActionTime <= 0) {
                     currentState = CombatState.START_TURN;
                     opponent.setActionTime(opponent.getActionTime() - Math.abs(pActionTime));
 
@@ -284,11 +296,11 @@ public class CombatManager {
                 }
             }
 
-            if(player.isThisState(Entity.State.CASTING)){
+            if (player.isThisState(Entity.State.CASTING)) {
                 firstTake = player;
                 secondTake = opponent;
             }
-            if(opponent.isThisState(Entity.State.CASTING)){
+            if (opponent.isThisState(Entity.State.CASTING)) {
                 firstTake = opponent;
                 secondTake = player;
             }
@@ -299,9 +311,10 @@ public class CombatManager {
 
         if (sSkill != null && fSkill != null) { //reduce action time due to player's cast speed
             System.out.println(sSkill.getName());
-            if(secondTake.isThisState(Entity.State.RECOVERY)){
+            if (secondTake.isThisState(Entity.State.RECOVERY)) {
                 secondTake.setActionTime((secondTake.getActionTime()) - (fSkill.getSkillCastSpeed() + firstTake.getActionTime()));
-            }else secondTake.setActionTime((sSkill.getSkillCastSpeed() + secondTake.getActionTime()) - (fSkill.getSkillCastSpeed() + firstTake.getActionTime()));
+            } else
+                secondTake.setActionTime((sSkill.getSkillCastSpeed() + secondTake.getActionTime()) - (fSkill.getSkillCastSpeed() + firstTake.getActionTime()));
 
             reduceCooldown(fSkill.getSkillCastSpeed() + firstTake.getActionTime(), fSkill, sSkill);
         } else {
@@ -320,7 +333,7 @@ public class CombatManager {
         delayedProcessing += deltaTime;
         if (!progress1) {
             progress1 = true;
-            if(first.isThisState(Entity.State.CASTING)) {
+            if (first.isThisState(Entity.State.CASTING)) {
                 moveProcessing(first);
                 first.setCurrentState(Entity.State.RECOVERY);
             }
@@ -328,16 +341,23 @@ public class CombatManager {
 
         if (!progress2 && delayedProcessing >= 0.4f) {
             progress2 = true;
-            if(second.isThisState(Entity.State.CASTING) && second.isAlive()){
+            if (second.isThisState(Entity.State.CASTING) && second.isAlive()) {
                 Move s = getSkillFromMove(second);
                 float fullTime = s.getSkillCastSpeed() - second.getActionTime();
-                if(fullTime >= s.getSkillCastNeed()){
+                if (fullTime >= s.getSkillCastNeed()) {
                     moveProcessing(second);
                     second.setActionTime(s.getSkillRecoverTime());
+                    System.out.printf("[ATTENTION extra!] Player: %f %b | Opponent: %f %b\n", player.getActionTime(), player.isThisState(Entity.State.RECOVERY), opponent.getActionTime(), opponent.isThisState(Entity.State.RECOVERY));
+                    second.setCurrentState(Entity.State.RECOVERY);
+                    updateLabelText();
+                }else if(second.getCurrentPoise() > 0){
+                    //Do nothing
+                    second.setCurrentState(Entity.State.CASTING);
+                }else{
+                    System.out.printf("[ATTENTION second's poise break!] Player: %f %b | Opponent: %f %b\n", player.getActionTime(), player.isThisState(Entity.State.RECOVERY), opponent.getActionTime(), opponent.isThisState(Entity.State.RECOVERY));
+                    second.setCurrentState(Entity.State.RECOVERY);
+                    updateLabelText();
                 }
-                System.out.printf("[ATTENTION extra!] Player: %f %b | Opponent: %f %b\n", player.getActionTime(), player.isThisState(Entity.State.RECOVERY), opponent.getActionTime(), opponent.isThisState(Entity.State.RECOVERY));
-                second.setCurrentState(Entity.State.RECOVERY);
-                updateLabelText();
 
             }
         }
@@ -346,11 +366,11 @@ public class CombatManager {
             progress1 = false;
             progress2 = false;
 
-            if(first.getActionTime() == 0) {
+            if (first.getActionTime() == 0) {
                 first.setMove("");
                 first.setCurrentState(Entity.State.IDLE);
             }
-            if(second.getActionTime() == 0) {
+            if (second.getActionTime() == 0) {
                 second.setMove("");
                 second.setCurrentState(Entity.State.IDLE);
             }
@@ -382,12 +402,15 @@ public class CombatManager {
 
         player.setBeingHit(false);
         opponent.setBeingHit(false);
+
+        player.setCurrentPoise(player.getMaxPoise());
+        opponent.setCurrentPoise(opponent.getMaxPoise());
     }
 
     private void moveProcessing(Entity entity) {
         String str = entity.getMove();
         int firstSpace = str.indexOf(" ");
-        String order = "", skillIndex = "";
+        String order, skillIndex = "";
         if (firstSpace != -1) {
             String part1 = str.substring(0, firstSpace);          // "Skill"
             String part2 = str.substring(firstSpace + 1).trim(); // "Mr Beast"
@@ -402,8 +425,8 @@ public class CombatManager {
                 EntityBehavior.attack(entity, entity == player ? opponent : player, entity == player);
                 break;
             case "MoveActivation":
-                if(skillIndex.isEmpty()) return;
-                MoveManager.moveActivation(entity,entity == player ? opponent : player, Integer.parseInt(skillIndex), entity == player);
+                if (skillIndex.isEmpty()) return;
+                MoveManager.moveActivation(entity, entity == player ? opponent : player, Integer.parseInt(skillIndex), entity == player);
                 break;
             case "SkillActivation":
                 if (skillIndex.isEmpty()) return;
@@ -423,18 +446,18 @@ public class CombatManager {
         for (Move move : moveList) {
             String[] arr = move.getName().split(" ");
 
-            if(arr[0].contentEquals("M")){
+            if (arr[0].contentEquals("M")) {
                 int index = Integer.parseInt(arr[1]);
 
-                if(!opponent.getMoveSet().get(index).isUsed()){
+                if (!opponent.getMoveSet().get(index).isUsed()) {
                     activeList.add(move);
                     System.out.println(move.getName());
 
                 }
-            }else if(arr[0].contentEquals("S")){
+            } else if (arr[0].contentEquals("S")) {
                 int index = Integer.parseInt(arr[1]);
 
-                if(!opponent.getAllSkill().get(index).isUsed()){
+                if (!opponent.getAllSkill().get(index).isUsed()) {
                     activeList.add(move);
                     System.out.println(move.getName());
 
@@ -480,7 +503,7 @@ public class CombatManager {
         clearUI();
 
         List<Move> moveSetLst = player.getMoveSet();
-        if(moveSetLst.isEmpty()){
+        if (moveSetLst.isEmpty()) {
             showPlayerUI();
             return;
         }
@@ -491,6 +514,7 @@ public class CombatManager {
         clearUI();
         currentState = CombatState.ENEMY_THINKING;
     }
+
     public void executePlayerMoveActivation() {
         clearUI();
         currentState = CombatState.ENEMY_THINKING;
@@ -526,9 +550,17 @@ public class CombatManager {
     public void update(float deltaTime) {
         stage.act(deltaTime);
 
+        if (player != null && player.getMove() != null && !player.getMove().isEmpty()) {
+            MoveRendering.moveAnimationProcessor("P:" + player.getMove(), deltaTime);
+        }
+        if (opponent != null && opponent.getMove() != null && !opponent.getMove().isEmpty()) {
+            MoveRendering.moveAnimationProcessor("O:" + opponent.getMove(), deltaTime);
+        }
+
+        if(player == null || opponent == null) return;
         switch (currentState) {
             case START_TURN:
-                if (player != null && player.isAlive() && opponent.isAlive()) {
+                if (player.isAlive() && opponent.isAlive()) {
                     if (player.containStatus("STUN")) {
                         currentState = CombatState.ENEMY_THINKING;
                         break;
@@ -546,22 +578,20 @@ public class CombatManager {
             case WAIT_FOR_INPUT:
                 break;
             case ENEMY_THINKING:
-                if (opponent != null && opponent.isAlive()) {
-                    if (opponent.isThisState(Entity.State.IDLE)) {
-                        opponentThinking();
-                        System.out.println("Opponent turn");
-                        opponent.setCurrentState(Entity.State.CASTING);
-                    }
-
-                    currentState = CombatState.EXECUTE_ACTION;
+                if (opponent.isThisState(Entity.State.IDLE)) {
+                    opponentThinking();
+                    System.out.println("Opponent turn");
+                    opponent.setCurrentState(Entity.State.CASTING);
                 }
+
+                currentState = CombatState.EXECUTE_ACTION;
 
                 break;
             case EXECUTE_ACTION:
-                if(!isTurnPrepared) {
+                if (!isTurnPrepared) {
                     actionTimeProcessor(deltaTime);
                 }
-                if(isTurnPrepared) executing(firstTake, secondTake,deltaTime);
+                if (isTurnPrepared) executing(firstTake, secondTake, deltaTime);
 
                 break;
             case CHECK_WIN_LOSE:

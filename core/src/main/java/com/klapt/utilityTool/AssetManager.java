@@ -62,6 +62,10 @@ public class AssetManager {
         textures.put("QuickSnapSheet", new Texture(Gdx.files.internal("Ani/Effect/quickSnap.png")));
         textures.put("ReviveSheet", new Texture(Gdx.files.internal("Ani/Effect/revive.png")));
 
+        textures.put("StraightPunchSheet", new Texture(Gdx.files.internal("Ani/Move/StraightPunch.png")));
+        textures.put("SweepSheet", new Texture(Gdx.files.internal("Ani/Move/Sweep.png")));
+        textures.put("SmashSheet", new Texture(Gdx.files.internal("Ani/Move/Smash.png")));
+
         //UI
         textures.put("HealthGrayBar", new Texture(Gdx.files.internal("Image/UI/grayHealthBar.png")));
         textures.put("HealthBar", new Texture(Gdx.files.internal("Image/UI/healthBar.png")));

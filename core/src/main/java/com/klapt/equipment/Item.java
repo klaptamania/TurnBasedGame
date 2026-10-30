@@ -17,6 +17,7 @@ public class Item implements Json.Serializable {
     //=================Require===============//
     private int requiredCon, requiredDex, requiredInt, requiredStr, requiredWis;
     private String conScale, dexScale, intScale, strScale, wisScale;
+    private int poise;
 
     //==============Information==============//
     private String name;
@@ -71,6 +72,8 @@ public class Item implements Json.Serializable {
         this.baseDamage = jsonData.getInt("baseDamage", 0);
         this.physicalDef = jsonData.getInt("physicalDef", 0);
         this.magicalDef = jsonData.getInt("magicalDef", 0);
+
+        this.poise = jsonData.getInt("poise", 0);
 
         this.passivePath = jsonData.getString("passivePath", "");
 

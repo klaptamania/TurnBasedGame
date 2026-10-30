@@ -28,6 +28,11 @@ public class AnimationHolder {
         container.put("THRUST", new Animation<>(frameDuration, loadFrames("ThrustSheet")));
         container.put("QUICK_SNAP", new Animation<>(frameDuration, loadFrames("QuickSnapSheet")));
         container.put("REVIVE", new Animation<>(frameDuration, loadFrames("ReviveSheet")));
+
+        //MOVE
+        container.put("Straight Punch", new Animation<>(frameDuration, loadFrames("StraightPunchSheet")));
+        container.put("Sweep", new Animation<>(frameDuration, loadFrames("SweepSheet")));
+        container.put("Smash", new Animation<>(frameDuration, loadFrames("SmashSheet")));
     }
 
     public static Animation<TextureRegion> get(String key) {

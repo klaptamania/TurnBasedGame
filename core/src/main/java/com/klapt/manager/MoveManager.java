@@ -193,6 +193,7 @@ public class MoveManager {
                         damageReduced = MathUtils.clamp(Math.round(damageReduced * (1 - conPercent / 100f)), 0, 10000);
 
                         EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.IGNITED);
+                        target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
                         EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "FIRE_BALL"));
 
@@ -246,6 +247,7 @@ public class MoveManager {
                             int damageReduced = MathUtils.clamp(Math.round(damage * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
 
                             EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PARALYZE);
+                            target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
                             EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "THUNDERBOLT"));
 
@@ -313,6 +315,7 @@ public class MoveManager {
                     float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 40.f) / 100f;
 
                     int damageReduced = MathUtils.clamp(Math.round(100 * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
+                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
                     EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
                     System.out.printf("%s lost %d HP!\n", target.getName(), damageReduced);
@@ -361,6 +364,8 @@ public class MoveManager {
 
                     float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
                     int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
+                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+
                     System.out.printf("Iaido deal %d damage to %s!\n", damageReduced, target.getName());
 
                     EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
@@ -461,6 +466,8 @@ public class MoveManager {
 
                         System.out.printf("SEVERED BLEED! %s lost %d HP!\n", target.getName(), amount);
                     }
+                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+
                 }
                 break;
         }
@@ -531,6 +538,7 @@ public class MoveManager {
         }
 
         EntityBehavior.reduceHP(target, user, damageReduced, isCrit ? DamageText.TypeText.CRIT : DamageText.TypeText.NORMAL);
+        target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
         LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#ffffff")));
         System.out.printf("%s attack %s for %d damage!\n", user.getName(), target.getName(), damageReduced);
 //                    EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "FIRE_BALL"));

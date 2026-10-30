@@ -7,6 +7,7 @@
   "skillCastSpeed": 0.97,
   "skillCastNeed": 0.05,
   "skillRecoverTime": 0.45,
+  "poiseBreak": 14,
   "cost": 45,
   "type": "Skill"
 }

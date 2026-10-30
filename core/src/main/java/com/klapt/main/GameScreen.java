@@ -13,27 +13,23 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.klapt.gameplayStuff.GameplayHolder;
 import com.klapt.manager.CombatManager;
 import com.klapt.rendering.EffectRenderer;
+import com.klapt.rendering.MoveRendering;
 import com.klapt.rendering.TextDamageRenderer;
 import com.klapt.skill.Effect;
 import com.klapt.utilityTool.AnimationHolder;
 import com.klapt.utilityTool.LineDrawer;
 
 public class GameScreen implements Screen {
+    public static final int imageTile = 78;
+    public static final Json json = new Json();
+    private final GameplayHolder gHolder = new GameplayHolder();
     protected OrthographicCamera cam;
     protected Viewport vp;
     protected SpriteBatch batch;
-
     protected CombatManager cm;
-
-    public static final int imageTile = 78;
-
-    public static final Json json = new Json();
-
     private boolean active = false, running = false;
 
-    private final GameplayHolder gHolder = new GameplayHolder();
-
-    public GameScreen(Main main){
+    public GameScreen(Main main) {
         batch = main.getBatch();
 
         json.setIgnoreUnknownFields(true);
@@ -44,7 +40,7 @@ public class GameScreen implements Screen {
         cm.addEntity(false, "Json/Entity/Sample/Wizard.json");
         cm.addEntity(true, "Json/Entity/Sample/Wizard.json");
 
-        TextDamageRenderer.loadFont(new Color(255,255,255,1));
+        TextDamageRenderer.loadFont(new Color(255, 255, 255, 1));
         AnimationHolder.loadAllAnimations();
     }
 
@@ -63,7 +59,7 @@ public class GameScreen implements Screen {
     public void resize(int width, int height) {
         vp.update(width, height, true);
         gHolder.resize(width, height);
-        cm.resize(width,height);
+        cm.resize(width, height);
     }
 
     @Override
@@ -89,7 +85,7 @@ public class GameScreen implements Screen {
     //=========================DRAW=================================//
 
     private void draw(float delta) {
-        Gdx.gl.glClearColor(0,0,0,1);
+        Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         cam.update();
@@ -98,11 +94,11 @@ public class GameScreen implements Screen {
         batch.begin();
 
 //        if(active) gHolder.draw(batch, delta);
-        if(active) drawCombat(delta);
+        if (active) drawCombat(delta);
 
         batch.end();
 
-        if(active) cm.drawStage();
+        if (active) cm.drawStage();
 
         LineDrawer.render(delta, cam.combined);
     }
@@ -111,11 +107,11 @@ public class GameScreen implements Screen {
 
     private void update(float deltaTime) {
 
-        if(Gdx.input.isKeyJustPressed((Input.Keys.SPACE)) && !running){
+        if (Gdx.input.isKeyJustPressed((Input.Keys.SPACE)) && !running) {
             active = !active;
         }
 
-        if(active){
+        if (active) {
             running = true;
             combatProcessing(deltaTime);
         }
@@ -128,17 +124,24 @@ public class GameScreen implements Screen {
         TextDamageRenderer.textDrawer(batch);
 
         effectsAnimationDrawer();
+        moveAnimationDrawer();
     }
 
     private void effectsAnimationDrawer() {
-        if(EffectRenderer.effectsAnim.isEmpty()) return;
+        if (EffectRenderer.effectsAnim.isEmpty()) return;
 
-        for(Effect e : EffectRenderer.effectsAnim){
+        for (Effect e : EffectRenderer.effectsAnim) {
             e.draw(batch);
         }
     }
 
+    private void moveAnimationDrawer() {
+        if (MoveRendering.effectsAnim.isEmpty()) return;
 
+        for (Effect e : MoveRendering.effectsAnim.values()) {
+            e.draw(batch);
+        }
+    }
 
     private void combatProcessing(float deltaTime) {
         cm.update(deltaTime);
@@ -148,6 +151,8 @@ public class GameScreen implements Screen {
 
         EffectRenderer.effectsAnimationProcessor(deltaTime);
         EffectRenderer.garbageEffectProcessor();
+
+        MoveRendering.garbageMoveProcessor();
     }
 
 }
