@@ -1,5 +1,6 @@
 package com.klapt.entity;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.klapt.equipment.EquipmentBehaviour;
@@ -232,5 +233,16 @@ public class EntityBehavior {
         }
 
         return skill;
+    }
+
+    public static void breakPoisePenalty(Entity entity){
+        float penalty = Entity.calculateStats(entity.getCon(), 0.01f);
+        entity.setActionTime(penalty);
+
+        entity.setCurrentAction(CombatAction.none());
+        entity.setCurrentState(Entity.State.RECOVERY);
+
+        Gdx.app.log("POISE_BREAK", String.format("%s STAGGERED! Penalty %.2fs (CON: %d)",
+            entity.getName(), penalty, entity.getCon()));
     }
 }

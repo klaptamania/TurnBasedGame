@@ -38,6 +38,7 @@ public class CombatManager {
     Stage stage;
     float delayedProcessing = 0;
     boolean progress1 = false, progress2 = false;
+    boolean both = false;
     CombatState currentState = CombatState.START_TURN;
     float width, height;
 
@@ -341,7 +342,7 @@ public class CombatManager {
         float oCurrentActionTime = oCastSpeed + oActionTime;
 
         Gdx.app.log("[CHECKING]", String.format("Player actionTime: %f, Opponent actionTime: %f\nPlayer castingTime: %f, Opponent castingTime: %f\n", pActionTime, oActionTime, pCurrentActionTime, oCurrentActionTime));
-
+        both = false;
         //If both are casting
         if (player.isThisState(Entity.State.CASTING) && opponent.isThisState(Entity.State.CASTING)) {
             if (pCurrentActionTime < oCurrentActionTime) {
@@ -353,6 +354,14 @@ public class CombatManager {
             } else {
                 firstTake = MathUtils.randomBoolean() ? player : opponent;
                 secondTake = (firstTake == player) ? opponent : player;
+                both = true;
+                reduceCooldown(pCurrentActionTime, pSkill, oSkill);
+
+                firstTake.setActionTime((pSkill != null) ? pSkill.getSkillRecoverTime() : 1.0f);
+                secondTake.setActionTime(0);
+
+                isTurnPrepared = true;
+                return;
             }
 
             Move fSkill = EntityBehavior.getSkillFromMove(firstTake);
@@ -368,8 +377,13 @@ public class CombatManager {
             reduceCooldown(fCast + firstTake.getActionTime(), fSkill, sSkill);
             isTurnPrepared = true;
             updateLabelText();
-
-            Gdx.app.log("CHECKING", String.format("Player actionTime: %f, Opponent actionTime: %f\n", player.getActionTime(), opponent.getActionTime()));
+            firstTake.setCurrentState(Entity.State.RECOVERY);
+            Gdx.app.log("AFTER ATTACK", String.format("Player actionTime: %f %s, Opponent actionTime: %f %s\n",
+                player.getActionTime(),
+                player.isThisState(Entity.State.RECOVERY) ? "RECOVER" : "BUSY",
+                opponent.getActionTime(),
+                opponent.isThisState(Entity.State.RECOVERY) ? "RECOVER" : "BUSY"
+            ));
 
             return;
         }
@@ -446,7 +460,6 @@ public class CombatManager {
             progress1 = true;
             if (first.isThisState(Entity.State.CASTING)) {
                 moveProcessing(first);
-                first.setCurrentState(Entity.State.RECOVERY);
             }
         }
 
@@ -454,23 +467,25 @@ public class CombatManager {
             progress2 = true;
             if (second.isThisState(Entity.State.CASTING) && second.isAlive()) {
 
-                if(second.getCurrentPoise() > 0){
-                    //Do nothing
-                    second.setCurrentState(Entity.State.CASTING);
+                if(second.getCurrentPoise() <= 0){
+                    EntityBehavior.breakPoisePenalty(second);
+                    Gdx.app.log("POISE BREAK", second.getName() + '\n');
                 }else{
                     Move s = EntityBehavior.getSkillFromMove(second);
                     float fullTime = s.getSkillCastSpeed() - second.getActionTime();
+
                     if (fullTime >= s.getSkillCastNeed()) {
                         moveProcessing(second);
                         second.setActionTime(s.getSkillRecoverTime());
-                        System.out.printf("[ATTENTION extra!] Player: %f %b | Opponent: %f %b\n", player.getActionTime(), player.isThisState(Entity.State.RECOVERY), opponent.getActionTime(), opponent.isThisState(Entity.State.RECOVERY));
+                        Gdx.app.log("SECOND ATTACK", "");
                     }else{
-                        System.out.printf("[ATTENTION second's poise break!] Player: %f %b | Opponent: %f %b\n", player.getActionTime(), player.isThisState(Entity.State.RECOVERY), opponent.getActionTime(), opponent.isThisState(Entity.State.RECOVERY));
+                        second.setCurrentState(Entity.State.RECOVERY);
+                        Gdx.app.log("SKILL BREAK", String.format("Player: %f | Opponent: %f\n", player.getActionTime(), opponent.getActionTime()));
                     }
                     second.setCurrentState(Entity.State.RECOVERY);
-                    updateLabelText();
                 }
 
+                updateLabelText();
             }
         }
 //
@@ -566,13 +581,13 @@ public class CombatManager {
 
                 opponent.setCurrentAction(new CombatAction(CombatAction.ActionType.MOVE_ACTIVATION, index));
 
-                Gdx.app.log("MOVE_ACTIVATION", EntityBehavior.getSkillFromMove(opponent).getName());
+                Gdx.app.log("O MOVE_ACTIVATION", EntityBehavior.getSkillFromMove(opponent).getName());
 
                 break;
             case "S":
                 opponent.setCurrentAction(new CombatAction(CombatAction.ActionType.SKILL_ACTIVATION, index));
 
-                Gdx.app.log("SKILL_ACTIVATION", EntityBehavior.getSkillFromMove(opponent).getName());
+                Gdx.app.log("O SKILL_ACTIVATION", EntityBehavior.getSkillFromMove(opponent).getName());
                 break;
             default:
                 opponent.setCurrentAction(new CombatAction(CombatAction.ActionType.WAITING));
@@ -655,7 +670,7 @@ public class CombatManager {
                     }
 
                     if (player.isThisState(Entity.State.IDLE)) {
-                        System.out.println("Player turn");
+                        Gdx.app.log("==========PLAYER===========","");
                         showPlayerUI();
                         player.setCurrentState(Entity.State.CASTING);
                         currentState = CombatState.WAIT_FOR_INPUT;
@@ -668,7 +683,7 @@ public class CombatManager {
             case ENEMY_THINKING:
                 if (opponent.isThisState(Entity.State.IDLE)) {
                     opponentThinking();
-                    System.out.println("Opponent turn");
+                    Gdx.app.log("==========OPPONENT===========","");
                     opponent.setCurrentState(Entity.State.CASTING);
                 }
 

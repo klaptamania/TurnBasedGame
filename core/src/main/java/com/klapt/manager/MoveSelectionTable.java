@@ -1,11 +1,13 @@
 package com.klapt.manager;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.klapt.entity.EntityBehavior;
 import com.klapt.main.Main;
 import com.klapt.movement.Move;
 import com.klapt.entity.Entity;
@@ -40,6 +42,7 @@ public class MoveSelectionTable extends Table {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         user.setCurrentAction(new CombatAction(CombatAction.ActionType.MOVE_ACTIVATION, finalCounter));
+                        Gdx.app.log("P MOVE_ACTIVATION", EntityBehavior.getSkillFromMove(user).getName());
                         manager.executePlayerMoveActivation();
                     }
                 });
