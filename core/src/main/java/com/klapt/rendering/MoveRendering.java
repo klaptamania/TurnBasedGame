@@ -10,6 +10,7 @@ public class MoveRendering {
         MoveEffect e = effectsAnim.get(name);
         if(e != null && !e.isFinished()){
             effectsAnim.get(name).updateByHand(deltaTime);
+            effectsAnim.get(name).checking();
         }
     }
 
