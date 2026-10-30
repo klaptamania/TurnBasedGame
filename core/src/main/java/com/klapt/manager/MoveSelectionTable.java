@@ -39,7 +39,7 @@ public class MoveSelectionTable extends Table {
                 button.addListener(new ClickListener(){
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
-                        user.setMove("MoveActivation " + finalCounter);
+                        user.setCurrentAction(new CombatAction(CombatAction.ActionType.MOVE_ACTIVATION, finalCounter));
                         manager.executePlayerMoveActivation();
                     }
                 });

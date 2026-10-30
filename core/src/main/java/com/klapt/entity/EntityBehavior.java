@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.main.GameScreen;
+import com.klapt.manager.CombatAction;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
 import com.klapt.rendering.EntityRenderer;
@@ -220,12 +221,13 @@ public class EntityBehavior {
     public static Move getSkillFromMove(Entity entity) {
         Move skill = null;
 
-        String skillString = entity.getMove();
-        if (skillString != null && skillString.startsWith("SkillActivation ")) {
-            int skillIndex = Integer.parseInt(skillString.substring("SkillActivation ".length()).trim());
+        CombatAction current = entity.getCurrentAction();
+
+        if (current != null && current.getType() == CombatAction.ActionType.SKILL_ACTIVATION) {
+            int skillIndex = current.getIndex();
             skill = entity.getAllSkill().get(skillIndex);
-        } else if (skillString != null && skillString.startsWith("MoveActivation ")) {
-            int skillIndex = Integer.parseInt(skillString.substring("MoveActivation ".length()).trim());
+        } else if (current != null && current.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
+            int skillIndex = current.getIndex();
             skill = entity.getMoveSet().get(skillIndex);
         }
 

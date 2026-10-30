@@ -8,6 +8,7 @@ import com.klapt.equipment.Item;
 import com.klapt.interfacePack.Gacha;
 import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
+import com.klapt.manager.CombatAction;
 import com.klapt.movement.Move;
 import com.klapt.skill.Skill;
 
@@ -41,7 +42,7 @@ public class Entity implements Gacha {
 
     EntityTexture entityTexture;
 
-    String move;
+    CombatAction currentAction;
 
     int index;
 

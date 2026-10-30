@@ -27,7 +27,6 @@ public class MoveSetTable extends Table {
         button[0].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                user.setMove("Attack");
                 manager.executeNormalMove();
             }
         });
@@ -35,7 +34,6 @@ public class MoveSetTable extends Table {
         button[1].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                user.setMove("SkillActivation");
                 manager.setPlayerMoveSkillAct();
             }
         });
@@ -43,7 +41,7 @@ public class MoveSetTable extends Table {
         button[2].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                user.setMove("Waiting");
+                user.setCurrentAction(new CombatAction(CombatAction.ActionType.WAITING, -1));
                 manager.executeNormalMove();
             }
         });

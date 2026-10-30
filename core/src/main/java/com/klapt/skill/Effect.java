@@ -43,19 +43,7 @@ public class Effect {
     }
 
     public void updateByHand(float time){
-        if(finished) return;
-
-        stateTime = time;
-        Animation<TextureRegion> anim = switch(type) {
-            case "BLEED" -> AnimationHolder.get("BLEED"); //MrBEast
-            case "SEVERED_BLEED" -> AnimationHolder.get("SEVERED_BLEED");
-            case "FIRE_BALL" -> AnimationHolder.get("FIRE_BALL");
-            case "DODGE" -> AnimationHolder.get("DODGE");
-            default -> AnimationHolder.get("BLEED");
-        };
-
-        if(anim.isAnimationFinished(stateTime))finished = true;
-
+        update(time);
     }
 
     public void draw(SpriteBatch batch) {

@@ -44,7 +44,8 @@ public class SkillSelectionTable extends Table {
                 button.addListener(new ClickListener(){
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
-                        user.setMove("SkillActivation " + finalCounter);
+                        user.setCurrentAction(new CombatAction(CombatAction.ActionType.SKILL_ACTIVATION, finalCounter));
+
                         manager.executePlayerSkillActivation();
                     }
                 });

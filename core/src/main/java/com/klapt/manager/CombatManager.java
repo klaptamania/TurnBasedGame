@@ -118,26 +118,6 @@ public class CombatManager {
 
     }
 
-    private boolean skillNameCheck(Entity entity, String checker) {
-        String str = entity.getMove();
-
-        if (str == null || !str.startsWith("SkillActivation ")) return false;
-
-        try {
-            int skillIndex = Integer.parseInt(str.substring("SkillActivation ".length()).trim());
-            List<Skill> skills = entity.getAllSkill();
-
-            if (skills != null && skillIndex >= 0 && skillIndex < skills.size()) {
-                return checker.equalsIgnoreCase(skills.get(skillIndex).getName());
-            }
-        } catch (NumberFormatException e) {
-            return false;
-        }
-
-        return false;
-    }
-
-
     private void reduceCooldown(float time, Move pException, Move oException) {
         MoveManager.onCDSkill(player, time, pException);
         MoveManager.onCDSkill(opponent, time, oException);
@@ -155,20 +135,23 @@ public class CombatManager {
 
     private void actionTimeProcessor(float deltaTime) {
 
-        String pMoveStr = player.getMove();
-        String oMoveStr = opponent.getMove();
+//        String pMoveStr = player.getMove();
+//        String oMoveStr = opponent.getMove();
 
-        if (pMoveStr != null && !pMoveStr.isEmpty()) {
+        CombatAction pCA = player.getCurrentAction();
+        CombatAction oCA = opponent.getCurrentAction();
+
+        if (pCA != null && pCA.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
             Move pSkillCheck = EntityBehavior.getSkillFromMove(player);
-            if (pSkillCheck != null && "Move".equals(pSkillCheck.getType()) && !MoveRendering.effectsAnim.containsKey("P:" + pMoveStr)) {
-                MoveRendering.effectsAnim.put("P:" + pMoveStr, new MoveEffect(player.getX(), player.getY(), pSkillCheck.getName(), player));
+            if (pSkillCheck != null && "Move".equals(pSkillCheck.getType()) && !MoveRendering.effectsAnim.containsKey("P")) {
+                MoveRendering.effectsAnim.put("P", new MoveEffect(player.getX(), player.getY(), pSkillCheck.getName(), player));
             }
         }
 
-        if (oMoveStr != null && !oMoveStr.isEmpty()) {
+        if (oCA != null && oCA.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
             Move oSkillCheck = EntityBehavior.getSkillFromMove(opponent);
-            if (oSkillCheck != null && "Move".equals(oSkillCheck.getType()) && !MoveRendering.effectsAnim.containsKey("O:" + oMoveStr)) {
-                MoveRendering.effectsAnim.put("O:" + oMoveStr, new MoveEffect(opponent.getX(), opponent.getY(), oSkillCheck.getName(), opponent));
+            if (oSkillCheck != null && "Move".equals(oSkillCheck.getType()) && !MoveRendering.effectsAnim.containsKey("O")) {
+                MoveRendering.effectsAnim.put("O", new MoveEffect(opponent.getX(), opponent.getY(), oSkillCheck.getName(), opponent));
             }
         }
 
@@ -263,7 +246,7 @@ public class CombatManager {
                     opponent.setActionTime(oActionTime);
                     opponent.setCurrentState(Entity.State.IDLE);
                     isTurnPrepared = false;
-                    System.out.printf("[ATTENTION recovered before!] Player: %f | Opponent: %f\n", player.getActionTime(), opponent.getActionTime());
+                    Gdx.app.log("[ATTENTION recovered before!]", String.format(" Player: %f | Opponent: %f\n", player.getActionTime(), opponent.getActionTime()));
                     updateLabelText();
                     return;
                 }
@@ -361,11 +344,11 @@ public class CombatManager {
             progress2 = false;
 
             if (first.getActionTime() == 0) {
-                first.setMove("");
+                first.setCurrentAction(CombatAction.none());
                 first.setCurrentState(Entity.State.IDLE);
             }
             if (second.getActionTime() == 0) {
-                second.setMove("");
+                second.setCurrentAction(CombatAction.none());
                 second.setCurrentState(Entity.State.IDLE);
             }
 
@@ -402,31 +385,18 @@ public class CombatManager {
     }
 
     private void moveProcessing(Entity entity) {
-        String str = entity.getMove();
-        int firstSpace = str.indexOf(" ");
-        String order, skillIndex = "";
-        if (firstSpace != -1) {
-            String part1 = str.substring(0, firstSpace);          // "Skill"
-            String part2 = str.substring(firstSpace + 1).trim(); // "Mr Beast"
 
-            order = part1;
-            skillIndex = part2;
-        } else {
-            order = str;
-        }
-        switch (order) {
-            case "Attack":
-                EntityBehavior.attack(entity, entity == player ? opponent : player, entity == player);
+        CombatAction action = entity.getCurrentAction();
+        switch (action.getType()) {
+            case CombatAction.ActionType.MOVE_ACTIVATION:
+                if (action.getIndex() < 0) return;
+                MoveManager.moveActivation(entity, entity == player ? opponent : player, action.getIndex(), entity == player);
                 break;
-            case "MoveActivation":
-                if (skillIndex.isEmpty()) return;
-                MoveManager.moveActivation(entity, entity == player ? opponent : player, Integer.parseInt(skillIndex), entity == player);
+            case CombatAction.ActionType.SKILL_ACTIVATION:
+                if (action.getIndex() < 0) return;
+                MoveManager.skillActivation(entity, entity == player ? opponent : player, action.getIndex(), entity == player);
                 break;
-            case "SkillActivation":
-                if (skillIndex.isEmpty()) return;
-                MoveManager.skillActivation(entity, entity == player ? opponent : player, Integer.parseInt(skillIndex), entity == player);
-                break;
-            case "Waiting":
+            case CombatAction.ActionType.WAITING:
                 entity.addStatusCondition("STUN", 1);
                 break;
         }
@@ -439,43 +409,39 @@ public class CombatManager {
         List<Move> activeList = new ArrayList<>();
         for (Move move : moveList) {
             String[] arr = move.getName().split(" ");
+            if (arr.length < 2) continue;
 
-            if (arr[0].contentEquals("M")) {
+            try {
                 int index = Integer.parseInt(arr[1]);
-
-                if (!opponent.getMoveSet().get(index).isUsed()) {
+                if (arr[0].equals("M") && index < opponent.getMoveSet().size() && !opponent.getMoveSet().get(index).isUsed()) {
                     activeList.add(move);
-                    System.out.println(move.getName());
-
-                }
-            } else if (arr[0].contentEquals("S")) {
-                int index = Integer.parseInt(arr[1]);
-
-                if (!opponent.getAllSkill().get(index).isUsed()) {
+                } else if (arr[0].equals("S") && index < opponent.getAllSkill().size() && !opponent.getAllSkill().get(index).isUsed()) {
                     activeList.add(move);
-                    System.out.println(move.getName());
-
                 }
-            }
-
+            } catch (NumberFormatException ignored) {}
         }
 
         QuickGacha<Move> moves = new QuickGacha<>(activeList);
 
         Move move = moves.roll();
         String[] arr = move.getName().split(" ");
-
+        int index = Integer.parseInt(arr[1]);
         switch (arr[0]) {
             case "M":
-                opponent.setMove("MoveActivation " + arr[1]);
-                System.out.println("MoveActivation " + EntityBehavior.getSkillFromMove(opponent).getName());
+
+                opponent.setCurrentAction(new CombatAction(CombatAction.ActionType.MOVE_ACTIVATION, index));
+
+                Gdx.app.log("MOVE_ACTIVATION", EntityBehavior.getSkillFromMove(opponent).getName());
+
                 break;
             case "S":
-                opponent.setMove("SkillActivation " + arr[1]);
-                System.out.println("SkillActivation " + EntityBehavior.getSkillFromMove(opponent).getName());
+                opponent.setCurrentAction(new CombatAction(CombatAction.ActionType.SKILL_ACTIVATION, index));
+
+                Gdx.app.log("SKILL_ACTIVATION", EntityBehavior.getSkillFromMove(opponent).getName());
                 break;
             default:
-                opponent.setMove("Waiting");
+                opponent.setCurrentAction(new CombatAction(CombatAction.ActionType.WAITING));
+
                 break;
         }
     }
@@ -598,11 +564,11 @@ public class CombatManager {
                 break;
         }
 
-        if (player != null && player.getMove() != null && !player.getMove().isEmpty()) {
-            MoveRendering.moveAnimationProcessor("P:" + player.getMove(), player.getActionTime());
+        if (player != null && player.getCurrentAction() != null && player.getCurrentAction().getType() != CombatAction.ActionType.NONE) {
+            MoveRendering.moveAnimationProcessor("P:" + player.getCurrentAction(), player.getActionTime());
         }
-        if (opponent != null && opponent.getMove() != null && !opponent.getMove().isEmpty()) {
-            MoveRendering.moveAnimationProcessor("O:" + opponent.getMove(), opponent.getActionTime());
+        if (opponent != null && opponent.getCurrentAction() != null && opponent.getCurrentAction().getType() != CombatAction.ActionType.NONE) {
+            MoveRendering.moveAnimationProcessor("O:" + opponent.getCurrentAction(), opponent.getActionTime());
         }
 
     }
