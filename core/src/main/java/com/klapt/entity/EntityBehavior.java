@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.main.GameScreen;
+import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
 import com.klapt.rendering.EntityRenderer;
 import com.klapt.skill.Effect;
@@ -216,4 +217,18 @@ public class EntityBehavior {
     }
     public static void regenSP(Entity entity) { entity.skillPoint = Math.min(entity.skillPoint + entity.spRegen, entity.maxSkillPoint); }
 
+    public static Move getSkillFromMove(Entity entity) {
+        Move skill = null;
+
+        String skillString = entity.getMove();
+        if (skillString != null && skillString.startsWith("SkillActivation ")) {
+            int skillIndex = Integer.parseInt(skillString.substring("SkillActivation ".length()).trim());
+            skill = entity.getAllSkill().get(skillIndex);
+        } else if (skillString != null && skillString.startsWith("MoveActivation ")) {
+            int skillIndex = Integer.parseInt(skillString.substring("MoveActivation ".length()).trim());
+            skill = entity.getMoveSet().get(skillIndex);
+        }
+
+        return skill;
+    }
 }
