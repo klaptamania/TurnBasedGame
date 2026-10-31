@@ -5,6 +5,6 @@
   "skillCastSpeed": 0.5,
   "skillCastNeed": 0.25,
   "skillRecoverTime": 0.25,
-  "poiseBreak": 5,
+  "poiseBreak": 2,
   "type": "Move"
 }

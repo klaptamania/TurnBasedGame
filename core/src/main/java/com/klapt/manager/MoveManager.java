@@ -191,7 +191,13 @@ public class MoveManager {
                         // Reduce Damage due to Con
                         float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
                         damageReduced = MathUtils.clamp(Math.round(damageReduced * (1 - conPercent / 100f)), 0, 10000);
-
+                        if(user.isHalfCast()){
+                            float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+                            if (castSpeed > 0) {
+                                float halfPercent = user.getHalfCastBonus() / castSpeed;
+                                damageReduced = Math.round(damageReduced * halfPercent);
+                            }
+                        }
                         EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.IGNITED);
                         target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
@@ -245,7 +251,13 @@ public class MoveManager {
                             float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 40.f) / 100f;
 
                             int damageReduced = MathUtils.clamp(Math.round(damage * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
-
+                            if(user.isHalfCast()){
+                                float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+                                if (castSpeed > 0) {
+                                    float halfPercent = user.getHalfCastBonus() / castSpeed;
+                                    damageReduced = Math.round(damageReduced * halfPercent);
+                                }
+                            }
                             EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PARALYZE);
                             target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
@@ -316,7 +328,13 @@ public class MoveManager {
 
                     int damageReduced = MathUtils.clamp(Math.round(100 * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
                     target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
-
+                    if(user.isHalfCast()){
+                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+                        if (castSpeed > 0) {
+                            float halfPercent = user.getHalfCastBonus() / castSpeed;
+                            damageReduced = Math.round(damageReduced * halfPercent);
+                        }
+                    }
                     EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
                     System.out.printf("%s lost %d HP!\n", target.getName(), damageReduced);
 
@@ -367,7 +385,13 @@ public class MoveManager {
                     target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
                     System.out.printf("Iaido deal %d damage to %s!\n", damageReduced, target.getName());
-
+                    if(user.isHalfCast()){
+                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+                        if (castSpeed > 0) {
+                            float halfPercent = user.getHalfCastBonus() / castSpeed;
+                            damageReduced = Math.round(damageReduced * halfPercent);
+                        }
+                    }
                     EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
 
                     EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "IAIDO"));
@@ -447,7 +471,13 @@ public class MoveManager {
                     physicalDamage = MathUtils.clamp(Math.round(physicalDamage * (1 - EquipmentBehaviour.physicalDefCalculate(target) / 100f)), 0, 10000);
                     float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
                     int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
-
+                    if(user.isHalfCast()){
+                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+                        if (castSpeed > 0) {
+                            float halfPercent = user.getHalfCastBonus() / castSpeed;
+                            damageReduced = Math.round(damageReduced * halfPercent);
+                        }
+                    }
                     if (isCrit) {
                         System.out.printf("CRITICAL! Thrust deal %d damage to %s!\n", damageReduced, target.getName());
 
@@ -536,7 +566,13 @@ public class MoveManager {
                 offsetD = 0;
             }
         }
-
+        if(user.isHalfCast()){
+            float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+            if (castSpeed > 0) {
+                float halfPercent = user.getHalfCastBonus() / castSpeed;
+                damageReduced = Math.round(damageReduced * halfPercent);
+            }
+        }
         EntityBehavior.reduceHP(target, user, damageReduced, isCrit ? DamageText.TypeText.CRIT : DamageText.TypeText.NORMAL);
         target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
         LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#ffffff")));

@@ -22,6 +22,8 @@ public class MoveEffect extends Effect {
             if (stateTime <= 3 * 0.155f) {
                 stateTime += (deltaTime * 15);
             }
+
+            if(stateTime > 3 * 0.155f) stateTime = 3 * 0.155f;
         } else if (currentState == Entity.State.RECOVERY) {
             if (stateTime <= 5 * 0.155f) {
                 stateTime += deltaTime;

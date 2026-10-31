@@ -28,6 +28,7 @@ public class AnimationHolder {
         container.put("THRUST", new Animation<>(frameDuration, loadFrames("ThrustSheet")));
         container.put("QUICK_SNAP", new Animation<>(frameDuration, loadFrames("QuickSnapSheet")));
         container.put("REVIVE", new Animation<>(frameDuration, loadFrames("ReviveSheet")));
+        container.put("STAGGERED", new Animation<>(frameDuration, loadFrames("StaggeredSheet")));
 
         //MOVE
         container.put("Straight Punch", new Animation<>(frameDuration, loadFrames("StraightPunchSheet")));

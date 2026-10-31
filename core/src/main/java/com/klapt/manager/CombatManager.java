@@ -19,8 +19,10 @@ import com.klapt.factory.EntityFactory;
 import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 import com.klapt.movement.Move;
+import com.klapt.rendering.EffectRenderer;
 import com.klapt.rendering.EntityRenderer;
 import com.klapt.rendering.MoveRendering;
+import com.klapt.skill.Effect;
 import com.klapt.skill.MoveEffect;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.QuickGacha;
@@ -286,6 +288,7 @@ public class CombatManager {
             if (first.isThisState(Entity.State.CASTING)) {
                 moveProcessing(first);
                 first.setCurrentState(Entity.State.RECOVERY);
+                if(second.getCurrentPoise() <= 0) EffectRenderer.effectsAnim.add(new Effect(second.getX(), second.getY(),"STAGGERED"));
             }
         }
 
@@ -301,6 +304,10 @@ public class CombatManager {
                     float fullTime = s.getSkillCastSpeed() - second.getActionTime();
 
                     if (fullTime >= s.getSkillCastNeed()) {
+                        if(fullTime < s.getSkillCastSpeed()){
+                            second.setHalfCast(true);
+                            second.setHalfCastBonus(fullTime);
+                        }
                         moveProcessing(second);
                         second.setActionTime(s.getSkillRecoverTime());
                         Gdx.app.log("SECOND ATTACK", "");
@@ -355,6 +362,9 @@ public class CombatManager {
 
         player.setBeingHit(false);
         opponent.setBeingHit(false);
+
+        player.setHalfCast(false);
+        opponent.setHalfCast(false);
 
         player.setCurrentPoise(player.getMaxPoise());
         opponent.setCurrentPoise(opponent.getMaxPoise());

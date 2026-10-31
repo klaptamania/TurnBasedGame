@@ -44,6 +44,9 @@ public class Entity implements Gacha {
 
     CombatAction currentAction;
 
+    boolean isHalfCast = false;
+    float halfCastBonus = 0;
+
     int index;
 
     float skillCastSpeed;
@@ -253,7 +256,8 @@ public class Entity implements Gacha {
         }
 
         //Setup for poise
-        maxPoise = Math.round(calculateStats(getCon(), 0.45f));
+        maxPoise = 40;
+        maxPoise += Math.round(calculateStats(getCon(), 0.45f));
 
         //load armor && update poise
         if (armorPaths != null) {

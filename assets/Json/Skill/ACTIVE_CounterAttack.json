@@ -4,5 +4,10 @@
   "chance": 100,
   "damage": 0,
   "cooldown": 2,
-  "cost": 2
+  "skillCastSpeed": 0.25,
+  "skillCastNeed": 0.25,
+  "skillRecoverTime": 0.45,
+  "poiseBreak": 0,
+  "cost": 2,
+  "type": "Skill"
 }
