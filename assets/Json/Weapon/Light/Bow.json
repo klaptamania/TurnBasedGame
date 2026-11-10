@@ -1,0 +1,16 @@
+{
+  "name": "Bow",
+  "requiredCon": 15,
+  "requiredDex": 15,
+  "requiredInt": 0,
+  "baseDamage": 10,
+  "strScale": "B",
+  "dexScale": "B",
+  "movePath":  [
+    "Json/Move/ShootingArrow.json"
+  ],
+  "activeSkillPath": [
+    "Json/Skill/ACTIVE_WEAPON_PenetrateArrow.json"
+  ],
+  "type": "Light"
+}

@@ -1,7 +1,6 @@
 package com.klapt.manager;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -17,7 +16,7 @@ import java.util.List;
 
 public class SkillSelectionTable extends Table {
 
-    public SkillSelectionTable(Entity user, CombatManager manager){
+    public SkillSelectionTable(Entity user, CombatManager manager) {
         this.setFillParent(true);
         this.setName("SkillSelection");
         this.bottom().pad(15);
@@ -25,11 +24,11 @@ public class SkillSelectionTable extends Table {
         // get skills
         List<Skill> skillLst = user.getAllSkill();
 
-        if(skillLst.isEmpty()) return;
+        if (skillLst.isEmpty()) return;
 
         int counter = 0;
 
-        for(Skill s : skillLst){
+        for (Skill s : skillLst) {
             Stack stack = new Stack();
             String textureName = user.getAllSkill().get(counter).getName() + "Icon";
             Button button = new ImageButton(new TextureRegionDrawable(
@@ -42,8 +41,8 @@ public class SkillSelectionTable extends Table {
             int finalCounter = counter;
             stack.add(button);
 
-            if(!s.isUsed()){
-                button.addListener(new ClickListener(){
+            if (!s.isUsed() && s.getCdLeft() <= 0) {
+                button.addListener(new ClickListener() {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         user.setCurrentAction(new CombatAction(CombatAction.ActionType.SKILL_ACTIVATION, finalCounter));
@@ -52,16 +51,18 @@ public class SkillSelectionTable extends Table {
                         manager.executePlayerSkillActivation();
                     }
                 });
-            }else{
-                button.addListener(new ClickListener(){
+            } else {
+                button.addListener(new ClickListener() {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         manager.showPlayerUI();
                     }
                 });
-                Label cdLabel = new Label(Float.toString(s.getCdLeft()), Main.getAm().getSkin());
+                Label cdLabel = new Label(String.format("%.2f", s.getCdLeft()), Main.getAm().getSkin());
                 cdLabel.setTouchable(Touchable.disabled);
-                stack.add(cdLabel);
+                Table table = new Table();
+                table.add(cdLabel);
+                stack.add(table);
             }
 
             this.add(stack).size(64, 64).pad(15);

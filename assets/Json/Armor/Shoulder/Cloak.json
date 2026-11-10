@@ -1,0 +1,10 @@
+{
+  "name": "Cloak",
+  "requiredCon": 0,
+  "requiredDex": 0,
+  "requiredInt": 0,
+  "physicalDef": 1,
+  "poise":  5,
+  "magicalDef": 10,
+  "type": "Shoulder"
+}

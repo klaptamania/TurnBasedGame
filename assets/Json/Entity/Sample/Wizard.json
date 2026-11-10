@@ -11,7 +11,8 @@
   "spRegen": 55,
   "textureName": "Person",
   "armorPaths": [
-    "Json/Armor/Head/WizardHat.json"
+    "Json/Armor/Head/WizardHat.json",
+    "Json/Armor/Shoulder/WizardCloak.json"
   ],
   "weaponPath": "Json/Weapon/Super Light/WoodenStaff.json",
   "moveSetPath": [

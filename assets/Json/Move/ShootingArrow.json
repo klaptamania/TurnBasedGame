@@ -1,0 +1,10 @@
+{
+  "name": "Shooting Arrow",
+  "damage": 15,
+  "cooldown": 0,
+  "skillCastSpeed": 1.25,
+  "skillCastNeed": 0.71,
+  "skillRecoverTime": 0.1,
+  "poiseBreak": 10,
+  "type": "Move"
+}

@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.klapt.entity.Entity;
+import com.klapt.entity.EntityBehavior;
 import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 
@@ -34,7 +35,11 @@ public class MoveSetTable extends Table {
         button[1].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
-                manager.setPlayerMoveSkillAct();
+                if(!user.containStatus("SILENCE")){
+                    manager.setPlayerMoveSkillAct();
+                }else{
+                    manager.executeNormalMove();
+                }
             }
         });
         button[2] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("WaitingIcon"))));
@@ -42,7 +47,17 @@ public class MoveSetTable extends Table {
             @Override
             public void clicked(InputEvent event, float x, float y){
                 user.setCurrentAction(new CombatAction(CombatAction.ActionType.WAITING, -1));
-                manager.executeNormalMove();
+                Gdx.app.log("P WAITING","");
+                manager.executePlayerMoveActivation();
+            }
+        });
+        button[3] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("BlockIcon"))));
+        button[3].addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y){
+                user.setCurrentAction(new CombatAction(CombatAction.ActionType.WAITING, -2));
+                Gdx.app.log("P BLOCKING","");
+                manager.executePlayerMoveActivation();
             }
         });
 

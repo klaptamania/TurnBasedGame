@@ -17,7 +17,6 @@ import com.klapt.utilityTool.LineDrawer;
 import java.util.HashMap;
 
 public class EntityBehavior {
-
     public static void reduceHP(Entity entity, Entity source,int amount, DamageText.TypeText type){
         if(entity.containStatus("CounterAttack") && source != null){
             System.out.println("COUNTER ATTACK!");
@@ -119,8 +118,8 @@ public class EntityBehavior {
         }
     }
 
-    public static void statusProcessing(Entity entity){
-        HashMap<String, Integer> status = entity.getStatus();
+    public static void statusProcessing(Entity entity, float timePassing){
+        HashMap<String, Float> status = entity.getStatus();
 
         if(status.isEmpty() || !entity.isAlive()) return;
 
@@ -129,7 +128,7 @@ public class EntityBehavior {
             if(!entity.isAlive()) break;
 
             //Reduce duration
-            int duration = status.get(name) - 1;
+            float duration = status.get(name) - timePassing;
             status.put(name, duration);
             if(duration <= 0){
                 entity.addRemoveKeySet(name);
@@ -141,7 +140,7 @@ public class EntityBehavior {
                 case "BLEED":
                     amount = Math.round(entity.getMaxHp() * 0.03f);
 //                    System.out.println(getName() + " lost " + amount + " due to BLEED (" + duration + " turns left)");
-                    System.out.printf("%s lost %d HP due to BLEED (%d turns left).\n", entity.getName(), amount, duration);
+                    System.out.printf("%s lost %d HP due to BLEED (%.2f secs).\n", entity.getName(), amount, duration);
                     reduceHP(entity, null,amount, DamageText.TypeText.BLEED);
 
                     EffectRenderer.effectsAnim.add(new Effect(entity.getX(), entity.getY(), "BLEED"));
@@ -152,7 +151,7 @@ public class EntityBehavior {
                 case "IGNITED":
                     amount = Math.round(entity.getMaxHp() * 0.08f);
 
-                    System.out.printf("%s lost %d HP from FIRE (%d turns left)\n", entity.getName(), amount, duration);
+                    System.out.printf("%s lost %d HP from FIRE (%.2f secs)\n", entity.getName(), amount, duration);
                     reduceHP(entity, null,amount, DamageText.TypeText.IGNITED);
                     EffectRenderer.effectsAnim.add(new Effect(entity.getX(), entity.getY(), "IGNITED"));
 
@@ -174,6 +173,8 @@ public class EntityBehavior {
                     break;
             }
         }
+
+        clearingStatus(entity);
     }
 
     public static boolean stunProgress(Entity entity){
@@ -230,6 +231,10 @@ public class EntityBehavior {
         } else if (current != null && current.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
             int skillIndex = current.getIndex();
             skill = entity.getMoveSet().get(skillIndex);
+        } else if(current != null && current.getType() == CombatAction.ActionType.WAITING && entity.getCurrentAction().getIndex() == -1){
+            skill = Move.getWaitingSkill();
+        } else if(current != null && current.getType() == CombatAction.ActionType.WAITING && entity.getCurrentAction().getIndex() == -2){
+            skill = Move.getBlockSkill();
         }
 
         return skill;

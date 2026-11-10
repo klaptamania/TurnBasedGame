@@ -1,10 +1,10 @@
 {
   "name": "Thunderbolt",
-  "duration": 3,
+  "duration": 7.2,
   "chance": 100,
   "damage": 30,
   "cooldown": 3,
-  "skillCastSpeed": 0.97,
+  "skillCastSpeed": 1.4,
   "skillCastNeed": 0.15,
   "skillRecoverTime": 0.45,
   "poiseBreak": 14,

@@ -19,17 +19,16 @@ public class MoveEffect extends Effect {
         Entity.State currentState = owner.getCurrentState();
 
         if (currentState == Entity.State.CASTING) {
-            if (stateTime <= 3 * 0.155f) {
-                stateTime += (deltaTime * 15);
+            if (stateTime <= 2 * 0.155f) {
+                stateTime += (deltaTime * 10);
             }
-
-            if(stateTime > 3 * 0.155f) stateTime = 3 * 0.155f;
+            if(stateTime > 2 * 0.155f) stateTime = 2 * 0.155f;
         } else if (currentState == Entity.State.RECOVERY) {
-            if (stateTime <= 5 * 0.155f) {
+            if (stateTime <= 4 * 0.155f) {
                 stateTime += deltaTime;
             }
         } else {
-            stateTime = 5 * 0.155f;
+            stateTime = 4 * 0.155f;
         }
     }
 

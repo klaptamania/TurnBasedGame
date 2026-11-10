@@ -1,0 +1,10 @@
+{
+  "name": "Waiting",
+  "damage": 0,
+  "cooldown": 0,
+  "skillCastSpeed": 0.1,
+  "skillCastNeed": 0.01,
+  "skillRecoverTime": 0.1,
+  "poiseBreak": 0,
+  "type": "Move"
+}

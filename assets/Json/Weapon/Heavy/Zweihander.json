@@ -1,0 +1,13 @@
+{
+  "name": "Zweihander",
+  "requiredCon": 50,
+  "requiredDex": 0,
+  "requiredInt": 0,
+  "baseDamage": 20,
+  "heavyFloat": 2,
+  "strScale": "A+",
+  "type": "Heavy",
+  "activeSkillPath": [
+    "Json/Skill/ACTIVE_WEAPON_Thrust.json"
+  ]
+}

@@ -18,6 +18,7 @@ public class Item implements Json.Serializable {
     private int requiredCon, requiredDex, requiredInt, requiredStr, requiredWis;
     private String conScale, dexScale, intScale, strScale, wisScale;
     private int poise;
+    private float heavyFloat;
 
     //==============Information==============//
     private String name;
@@ -33,9 +34,11 @@ public class Item implements Json.Serializable {
     //================Skills================//
     String passivePath;
     String[] activeSkillPath = new String[5];
+    String[] activeMovePath = new String[5];
 
     Skill passive;
     List<Skill> activeSkill = new ArrayList<>();
+    List<Skill> moveSet = new ArrayList<>();
 
 
     @Override
@@ -74,6 +77,7 @@ public class Item implements Json.Serializable {
         this.magicalDef = jsonData.getInt("magicalDef", 0);
 
         this.poise = jsonData.getInt("poise", 0);
+        this.heavyFloat = jsonData.getFloat("heavyFloat", 1);
 
         this.passivePath = jsonData.getString("passivePath", "");
 
@@ -87,6 +91,18 @@ public class Item implements Json.Serializable {
             }
         } else {
             this.activeSkillPath = new String[5];
+        }
+
+        JsonValue movePathValue = jsonData.get("movePath");
+        if (movePathValue != null) {
+            this.activeMovePath = movePathValue.asStringArray();
+
+            for (String activeMovePath : activeMovePath) {
+                if (activeMovePath == null || activeMovePath.isEmpty()) continue;
+                moveSet.add(GameScreen.json.fromJson(Skill.class, Gdx.files.internal(activeMovePath)));
+            }
+        } else {
+            this.activeMovePath = new String[5];
         }
 
         this.texture = Main.getAm().getTexture(this.name);

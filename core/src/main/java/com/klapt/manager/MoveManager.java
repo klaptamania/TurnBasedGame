@@ -1,5 +1,6 @@
 package com.klapt.manager;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.klapt.entity.Entity;
@@ -8,8 +9,9 @@ import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.main.GameScreen;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
-import com.klapt.rendering.EntityRenderer;
+import com.klapt.rendering.MoveRendering;
 import com.klapt.skill.Effect;
+import com.klapt.skill.MoveEffect;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.DamageText;
 import com.klapt.utilityTool.LineDrawer;
@@ -71,14 +73,15 @@ public class MoveManager {
         }
     }
 
-    public static void onCDSkill(Entity user, float time, Move exception) {
+    public static void onCDSkill(Entity user, float time) {
         List<Skill> sLst = new ArrayList<>();
-        List<Move> mLst = new ArrayList<>();
+        List<Move> mLst;
 
         if (user.getActiveSkill() != null) sLst.addAll(user.getActiveSkill());
         mLst = user.getMoveSet();
+        mLst.add(Move.getWaitingSkill());
 
-        if (user.getWeapon().haveActiveSkill()) {
+        if (user.getWeapon() != null && user.getWeapon().haveActiveSkill()) {
             sLst.addAll(user.getWeapon().getActiveSkill());
         }
 
@@ -88,17 +91,17 @@ public class MoveManager {
 
         for (Skill s : sLst) {
             if (s.isUsed()) {
-
                 s.setCdLeft(Math.max(0, s.getCdLeft() - time));
-                if(s.getCdLeft() <= 0) s.setUsed(false);
+                if (s.getCdLeft() <= 0) {
+                    s.setUsed(false);
+                }
             }
         }
 
-        for(Move m : mLst){
-            if(m.isUsed()){
-
+        for (Move m : mLst) {
+            if (m.isUsed()) {
                 m.setCdLeft(Math.max(0, m.getCdLeft() - time));
-                if(m.getCdLeft() <= 0) m.setUsed(false);
+                if (m.getCdLeft() <= 0) m.setUsed(false);
             }
         }
     }
@@ -109,13 +112,14 @@ public class MoveManager {
         if (user.containStatus("SILENCE")) {
             return;
         }
-
         // if user already cast a skill
-        if (user.isCastSkill()) return;
+        if (user.isCastSkill()) {
 
+            return;
+        }
         user.setCastSkill(true);
 
-        if (target != null && !target.isAlive()) return;
+        if (target == null || !target.isAlive()) return;
 
         // get skills
         List<Skill> skillLst = new ArrayList<>();
@@ -124,7 +128,6 @@ public class MoveManager {
         if (user.getWeapon() != null && user.getWeapon().haveActiveSkill()) {
             skillLst.addAll(user.getWeapon().getActiveSkill());
         }
-
         Skill s = skillLst.get(index);
 
         // if user dont hav any skill
@@ -138,15 +141,10 @@ public class MoveManager {
         if (s.isUsed()) {
             return;
         }
-
-        // Calc dodgeRate and reduced it due to attacker's accuracy
-        float rDodgeRate = target == null ? 0 : target.getDodgeRate() * (100f / (100f + user.getAccuracy()));
-        float finalReceiverDodgeRate = MathUtils.clamp(rDodgeRate / 100f, 0f, 0.95f);
-
         int damage = s.getDamage();
 
         if (user.getWeapon() != null && user.getWeapon().getType().contentEquals("Super Light")) {
-            damage = s.getDamage() + EquipmentBehaviour.damageCalculate(user) + Math.round(user.getWis() / 10f);
+            damage = s.getDamage() + EquipmentBehaviour.damageCalculate(user) + EquipmentBehaviour.scaleCalculator(user.getWis(), "A");
         }
 
         int offsetA = 0, offsetD = 0;
@@ -156,8 +154,8 @@ public class MoveManager {
 
         switch (s.getName()) {
             case "Fireball":
+                Gdx.app.log("SKILL", String.format("SkillPoint: %d | Cost: %d", user.getSkillPoint(), s.getCost()));
                 if (user.getSkillPoint() >= s.getCost()) {
-                    if (target == null) return;
 
                     s.startCD();
                     user.reduceSP(s.getCost());
@@ -176,49 +174,44 @@ public class MoveManager {
                             offsetA = GameScreen.imageTile;
                             offsetD = 0;
                         }
-                        finalReceiverDodgeRate = 0;
                     }
 
                     LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#ffaf18")));
 
-                    if (MathUtils.randomBoolean(finalReceiverDodgeRate) && !target.containStatus("Reflection") && !target.containStatus("CounterAttack")) {
-                        System.out.println(target.getName() + " dodge the Fire Ball!");
-                        EntityRenderer.dodgeAnimation(target);
-                    } else {
-                        // Reduce damage due to target Magic Defense
-                        int damageReduced = MathUtils.clamp(Math.round(damage * (1 - EquipmentBehaviour.magicDefCalculate(target) / 100f)), 0, 10000);
+                    // Reduce damage due to target Magic Defense
+                    int damageReduced = MathUtils.clamp(Math.round(damage * (1 - EquipmentBehaviour.magicDefCalculate(target) / 100f)), 0, 10000);
 
-                        // Reduce Damage due to Con
-                        float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
-                        damageReduced = MathUtils.clamp(Math.round(damageReduced * (1 - conPercent / 100f)), 0, 10000);
-                        if(user.isHalfCast()){
-                            float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
-                            if (castSpeed > 0) {
-                                float halfPercent = user.getHalfCastBonus() / castSpeed;
-                                damageReduced = Math.round(damageReduced * halfPercent);
-                            }
+                    // Reduce Damage due to Con
+                    float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
+                    damageReduced = MathUtils.clamp(Math.round(damageReduced * (1 - conPercent / 100f)), 0, 10000);
+                    if (user.isHalfCast()) {
+                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
+                        if (castSpeed > 0) {
+                            float halfPercent = user.getHalfCastBonus() / castSpeed;
+                            damageReduced = Math.round(damageReduced * halfPercent);
                         }
-                        EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.IGNITED);
-                        target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
-
-                        EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "FIRE_BALL"));
-
-                        if (target.isAlive() && target.containStatus("IGNITED")) {
-                            int amount = Math.round(target.getMaxHp() * 0.12f);
-                            EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.IGNITED);
-
-                            System.out.printf("SEVERED BURN! %s lost %d HP!\n", target.getName(), amount);
-                            return;
-                        }
-                        target.addStatusCondition("IGNITED", s.getDuration());
-                        System.out.printf("%s is on fire!\n", target.getName());
                     }
+                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.IGNITED);
+                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+
+                    EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "FIRE_BALL"));
+
+                    if (target.isAlive() && target.containStatus("IGNITED")) {
+                        int amount = Math.round(target.getMaxHp() * 0.12f);
+                        EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.IGNITED);
+
+                        System.out.printf("SEVERED BURN! %s lost %d HP!\n", target.getName(), amount);
+                        return;
+                    }
+                    target.addStatusCondition("IGNITED", s.getDuration());
+                    System.out.printf("%s is on fire!\n", target.getName());
                 }
+
                 break;
 
             case "Thunderbolt":
+                Gdx.app.log("SKILL", String.format("SkillPoint: %d | Cost: %d", user.getSkillPoint(), s.getCost()));
                 if (user.getSkillPoint() >= s.getCost()) {
-                    if (target == null) return;
 
                     s.startCD();
                     user.reduceSP(s.getCost());
@@ -229,7 +222,6 @@ public class MoveManager {
                     user = activeReflection(user, target);
                     if (user != originalUser) {
                         target = originalUser;
-                        finalReceiverDodgeRate = 0;
 
                         if (isAllyTurn) {
                             offsetA = 0;
@@ -243,37 +235,34 @@ public class MoveManager {
                     LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#18fffe")));
 
                     if (target.isAlive()) {
-                        if (MathUtils.randomBoolean(finalReceiverDodgeRate) && !target.containStatus("Reflection") && !target.containStatus("CounterAttack")) {
-                            System.out.println(target.getName() + " dodge the Thunderbolt!");
-                            EntityRenderer.dodgeAnimation(target);
-                        } else {
-                            float mDefPercent = EquipmentBehaviour.magicDefCalculate(target) / 100f;
-                            float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 40.f) / 100f;
 
-                            int damageReduced = MathUtils.clamp(Math.round(damage * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
-                            if(user.isHalfCast()){
-                                float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
-                                if (castSpeed > 0) {
-                                    float halfPercent = user.getHalfCastBonus() / castSpeed;
-                                    damageReduced = Math.round(damageReduced * halfPercent);
-                                }
-                            }
-                            EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PARALYZE);
-                            target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+                        float mDefPercent = EquipmentBehaviour.magicDefCalculate(target) / 100f;
+                        float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 40.f) / 100f;
 
-                            EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "THUNDERBOLT"));
-
-                            // FULMINATION
-                            if (target.isAlive() && target.containStatus("PARALYZED")) {
-                                float hpPercent = 0.10f;
-                                int fulminationDamage = Math.round((target.getMaxHp() * hpPercent) * (1 - mDefPercent));
-
-                                EntityBehavior.reduceHP(target, user, fulminationDamage, DamageText.TypeText.PARALYZE);
-                            } else {
-                                target.addStatusCondition("PARALYZED", s.getDuration());
-                                System.out.printf("%s was struck by a thunderbolt for %d damage!\n", target.getName(), damageReduced);
+                        int damageReduced = MathUtils.clamp(Math.round(damage * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
+                        if (user.isHalfCast()) {
+                            float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
+                            if (castSpeed > 0) {
+                                float halfPercent = user.getHalfCastBonus() / castSpeed;
+                                damageReduced = Math.round(damageReduced * halfPercent);
                             }
                         }
+                        EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PARALYZE);
+                        target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+
+                        EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "THUNDERBOLT"));
+
+                        // FULMINATION
+                        if (target.isAlive() && target.containStatus("PARALYZED")) {
+                            float hpPercent = 0.10f;
+                            int fulminationDamage = Math.round((target.getMaxHp() * hpPercent) * (1 - mDefPercent));
+
+                            EntityBehavior.reduceHP(target, user, fulminationDamage, DamageText.TypeText.PARALYZE);
+                        } else {
+                            target.addStatusCondition("PARALYZED", s.getDuration());
+                            System.out.printf("%s was struck by a thunderbolt for %d damage!\n", target.getName(), damageReduced);
+                        }
+
                     }
                     s.setUsed(true);
                 }
@@ -311,7 +300,7 @@ public class MoveManager {
                 System.out.printf("%s use BUFF Strength increases it for %d!\n", user.getName(), amountBC);
                 break;
 
-            case "Quick Snap":
+            case "Quick Snap": {
                 s.startCD();
                 user.reduceSP(s.getCost());
                 s.setUsed(true);
@@ -320,35 +309,39 @@ public class MoveManager {
                 user.setAlreadyAttack(true);
 
                 System.out.printf("%s use QUICK SNAP!\n", user.getName());
-                if (target != null && target.isAlive()) {
-                    target.addStatusCondition("SILENCE", s.getDuration());
 
-                    float mDefPercent = EquipmentBehaviour.magicDefCalculate(target) / 100f;
-                    float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 40.f) / 100f;
-
-                    int damageReduced = MathUtils.clamp(Math.round(100 * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
-                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
-                    if(user.isHalfCast()){
-                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
-                        if (castSpeed > 0) {
-                            float halfPercent = user.getHalfCastBonus() / castSpeed;
-                            damageReduced = Math.round(damageReduced * halfPercent);
-                        }
-                    }
-                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
-                    System.out.printf("%s lost %d HP!\n", target.getName(), damageReduced);
-
-                    int amountQS = Math.round(target.getDex() * 0.95f);
-
-                    EntityBehavior.statsChanged(target, "DEX", -amountQS);
-                    target.addStatusCondition("DEX_REDUCE " + amountQS, s.getDuration());
-                    System.out.printf("%s lost %d DEX!\n", target.getName(), amountQS);
+                if(target.containStatus("Blocking")) {
+                    System.out.printf("%s BLOCKED!\n", target.getName());
+                    break;
                 }
+
+                target.addStatusCondition("SILENCE", s.getDuration());
+
+                float mDefPercent = EquipmentBehaviour.magicDefCalculate(target) / 100f;
+                float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 40.f) / 100f;
+
+                int damageReduced = MathUtils.clamp(Math.round(100 * (1 - mDefPercent) * (1 - conPercent)), 0, 10000);
+                target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+                if (user.isHalfCast()) {
+                    float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
+                    if (castSpeed > 0) {
+                        float halfPercent = user.getHalfCastBonus() / castSpeed;
+                        damageReduced = Math.round(damageReduced * halfPercent);
+                    }
+                }
+                EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
+                System.out.printf("%s lost %d HP!\n", target.getName(), damageReduced);
+
+                int amountQS = Math.round(target.getDex() * 0.3f);
+
+                EntityBehavior.statsChanged(target, "DEX", -amountQS);
+                target.addStatusCondition("DEX_REDUCE " + amountQS, s.getDuration());
+                System.out.printf("%s lost %d DEX!\n", target.getName(), amountQS);
                 break;
+            }
 
             //================================================Physical===========================================================//
-            case "Iaido":
-                if (target == null) return;
+            case "Iaido": {
 
                 s.startCD();
                 s.setUsed(true);
@@ -360,7 +353,6 @@ public class MoveManager {
                 user = activeReflection(user, target);
                 if (user != originalUserIaido) {
                     target = originalUserIaido;
-                    finalReceiverDodgeRate = 0;
                     if (isAllyTurn) {
                         offsetA = 0;
                         offsetD = GameScreen.imageTile;
@@ -372,39 +364,36 @@ public class MoveManager {
 
                 LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#b0b0b0")));
 
-                if (MathUtils.randomBoolean(finalReceiverDodgeRate) && !target.containStatus("Reflection") && !target.containStatus("CounterAttack")) {
-                    System.out.println(target.getName() + " dodge the Iaido!");
-                    EntityRenderer.dodgeAnimation(target);
-                } else {
-                    user.setAlreadyAttack(true);
+                user.setAlreadyAttack(true);
 
-                    int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.45f + EquipmentBehaviour.physicalDefCalculate(target) * 0.5f));
+                int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.45f + EquipmentBehaviour.physicalDefCalculate(target) * 0.5f));
 
-                    float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
-                    int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
-                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+                float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
+                int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
+                target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
 
-                    System.out.printf("Iaido deal %d damage to %s!\n", damageReduced, target.getName());
-                    if(user.isHalfCast()){
-                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
-                        if (castSpeed > 0) {
-                            float halfPercent = user.getHalfCastBonus() / castSpeed;
-                            damageReduced = Math.round(damageReduced * halfPercent);
-                        }
-                    }
-                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
-
-                    EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "IAIDO"));
-
-                    if (target.isAlive() && target.containStatus("BLEED")) {
-                        int amount = Math.round(target.getMaxHp() * 0.42f);
-
-                        EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.CRIT);
-
-                        System.out.printf("SEVERED BLEED! %s lost %d HP!\n", target.getName(), amount);
+                System.out.printf("Iaido deal %d damage to %s!\n", damageReduced, target.getName());
+                if (user.isHalfCast()) {
+                    float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
+                    if (castSpeed > 0) {
+                        float halfPercent = user.getHalfCastBonus() / castSpeed;
+                        damageReduced = Math.round(damageReduced * halfPercent);
                     }
                 }
+                EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
+
+                EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "IAIDO"));
+
+                if (target.isAlive() && target.containStatus("BLEED")) {
+                    int amount = Math.round(target.getMaxHp() * 0.42f);
+
+                    EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.CRIT);
+
+                    System.out.printf("SEVERED BLEED! %s lost %d HP!\n", target.getName(), amount);
+                }
+
                 break;
+            }
 
             case "Reflection":
                 s.startCD();
@@ -428,7 +417,7 @@ public class MoveManager {
                 user.addStatusCondition("CounterAttack", s.getDuration());
                 break;
 
-            case "Thrust":
+            case "Thrust": {
                 s.startCD();
                 s.setUsed(true);
                 user.reduceSP(s.getCost());
@@ -440,7 +429,6 @@ public class MoveManager {
                 user = activeReflection(user, target);
                 if (user != originalUserThrust) {
                     target = originalUserThrust;
-                    finalReceiverDodgeRate = 0;
                     if (isAllyTurn) {
                         offsetA = 0;
                         offsetD = GameScreen.imageTile;
@@ -452,54 +440,116 @@ public class MoveManager {
 
                 LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#b0b0b0")));
 
-                if (MathUtils.randomBoolean(finalReceiverDodgeRate) && !target.containStatus("Reflection") && !target.containStatus("CounterAttack")) {
-                    System.out.println(target.getName() + " dodge the Thrust!");
-                    EntityRenderer.dodgeAnimation(target);
-                } else {
-                    user.setAlreadyAttack(true);
+                user.setAlreadyAttack(true);
 
-                    int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.45f + user.getDex() * 0.75f));
+                int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.45f + user.getDex() * 0.75f));
 
-                    float critChance = MathUtils.clamp(user.getCritRate() / 100f + 0.3f, 0, 1);
-                    boolean isCrit = false;
+                float critChance = MathUtils.clamp(user.getCritRate() / 100f + 0.3f, 0, 1);
+                boolean isCrit = false;
 
-                    if (MathUtils.randomBoolean(critChance)) {
-                        physicalDamage = Math.round(physicalDamage * (user.getCritBuffer() / 100f));
-                        isCrit = true;
-                    }
-
-                    physicalDamage = MathUtils.clamp(Math.round(physicalDamage * (1 - EquipmentBehaviour.physicalDefCalculate(target) / 100f)), 0, 10000);
-                    float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
-                    int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
-                    if(user.isHalfCast()){
-                        float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
-                        if (castSpeed > 0) {
-                            float halfPercent = user.getHalfCastBonus() / castSpeed;
-                            damageReduced = Math.round(damageReduced * halfPercent);
-                        }
-                    }
-                    if (isCrit) {
-                        System.out.printf("CRITICAL! Thrust deal %d damage to %s!\n", damageReduced, target.getName());
-
-                        EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
-                    } else {
-                        System.out.printf("Thrust deal %d damage to %s!\n", damageReduced, target.getName());
-
-                        EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
-                    }
-                    EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "THRUST"));
-
-                    if (target.isAlive() && target.containStatus("BLEED")) {
-                        int amount = Math.round(target.getMaxHp() * 0.42f);
-
-                        EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.CRIT);
-
-                        System.out.printf("SEVERED BLEED! %s lost %d HP!\n", target.getName(), amount);
-                    }
-                    target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
-
+                if (MathUtils.randomBoolean(critChance)) {
+                    physicalDamage = Math.round(physicalDamage * (user.getCritBuffer() / 100f));
+                    isCrit = true;
                 }
+
+                physicalDamage = MathUtils.clamp(Math.round(physicalDamage * (1 - EquipmentBehaviour.physicalDefCalculate(target) / 100f)), 0, 10000);
+                float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
+                int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
+                if (user.isHalfCast()) {
+                    float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
+                    if (castSpeed > 0) {
+                        float halfPercent = user.getHalfCastBonus() / castSpeed;
+                        damageReduced = Math.round(damageReduced * halfPercent);
+                    }
+                }
+                if (isCrit) {
+                    System.out.printf("CRITICAL! Thrust deal %d damage to %s!\n", damageReduced, target.getName());
+
+                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
+                } else {
+                    System.out.printf("Thrust deal %d damage to %s!\n", damageReduced, target.getName());
+
+                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
+                }
+                EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "THRUST"));
+
+                if (target.isAlive() && target.containStatus("BLEED")) {
+                    int amount = Math.round(target.getMaxHp() * 0.42f);
+
+                    EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.CRIT);
+
+                    System.out.printf("SEVERED BLEED! %s lost %d HP!\n", target.getName(), amount);
+                }
+                target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+
                 break;
+            }
+            case "Penetrate Arrow": {
+                s.startCD();
+                s.setUsed(true);
+                user.reduceSP(s.getCost());
+
+                System.out.printf("%s use Penetrate Arrow!\n", user.getName());
+                user.setAlreadyAttack(true);
+
+                Entity originalUserThrust = user;
+                user = activeReflection(user, target);
+                if (user != originalUserThrust) {
+                    target = originalUserThrust;
+                    if (isAllyTurn) {
+                        offsetA = 0;
+                        offsetD = GameScreen.imageTile;
+                    } else {
+                        offsetA = GameScreen.imageTile;
+                        offsetD = 0;
+                    }
+                }
+
+                LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#b0b0b0")));
+
+                user.setAlreadyAttack(true);
+
+                int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.75f + user.getDex() * 0.75f));
+
+                float critChance = MathUtils.clamp(user.getCritRate() / 100f + 0.3f, 0, 1);
+                boolean isCrit = false;
+
+                if (MathUtils.randomBoolean(critChance)) {
+                    physicalDamage = Math.round(physicalDamage * (user.getCritBuffer() / 100f));
+                    isCrit = true;
+                }
+
+                float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
+                int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
+                if (user.isHalfCast()) {
+                    float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
+                    if (castSpeed > 0) {
+                        float halfPercent = user.getHalfCastBonus() / castSpeed;
+                        damageReduced = Math.round(damageReduced * halfPercent);
+                    }
+                }
+                if (isCrit) {
+                    System.out.printf("CRITICAL! Penetrate Arrow deal %d damage to %s!\n", damageReduced, target.getName());
+
+                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.CRIT);
+                } else {
+                    System.out.printf("Penetrate Arrow deal %d damage to %s!\n", damageReduced, target.getName());
+
+                    EntityBehavior.reduceHP(target, user, damageReduced, DamageText.TypeText.PHYSICAL);
+                }
+                EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "PENETRATE_ARROW"));
+
+                if (target.isAlive() && target.containStatus("BLEED")) {
+                    int amount = Math.round(target.getMaxHp() * 0.42f);
+
+                    EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.CRIT);
+
+                    System.out.printf("SEVERED BLEED! %s lost %d HP!\n", target.getName(), amount);
+                }
+                target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
+
+                break;
+            }
         }
     }
 
@@ -529,7 +579,7 @@ public class MoveManager {
         //check this attack is Crit or not
         float critChance = MathUtils.clamp(user.getCritRate() / 100f, 0, 1);
 
-        int damage = EquipmentBehaviour.damageCalculate(user);
+        int damage = m.getName().contentEquals("Straight Punch") ? EquipmentBehaviour.scaleCalculator(user.getStr(), "D") : EquipmentBehaviour.damageCalculate(user);
         boolean isCrit = false;
 
         if (MathUtils.randomBoolean(critChance)) {
@@ -550,8 +600,6 @@ public class MoveManager {
             offsetA = GameScreen.imageTile;
         } else offsetD = GameScreen.imageTile;
 
-        m.startCD();
-
         m.setUsed(true);
 
         Entity originalUser = user;
@@ -566,14 +614,19 @@ public class MoveManager {
                 offsetD = 0;
             }
         }
-        if(user.isHalfCast()){
-            float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed();
+        if (user.isHalfCast()) {
+            float castSpeed = EntityBehavior.getSkillFromMove(user).getSkillCastSpeed(user);
             if (castSpeed > 0) {
                 float halfPercent = user.getHalfCastBonus() / castSpeed;
                 damageReduced = Math.round(damageReduced * halfPercent);
             }
         }
-        EntityBehavior.reduceHP(target, user, damageReduced, isCrit ? DamageText.TypeText.CRIT : DamageText.TypeText.NORMAL);
+        if(!target.containStatus("Blocking")) {
+            EntityBehavior.reduceHP(target, user, damageReduced, isCrit ? DamageText.TypeText.CRIT : DamageText.TypeText.NORMAL);
+        }else{
+            EffectRenderer.effectsAnim.add(new Effect(target.getX(), target.getY(), "PERFECT_BLOCK"));
+            target.setActionTime(0);
+        }
         target.setCurrentPoise(target.getCurrentPoise() - damageReduced);
         LineDrawer.container.add(new LineDrawer(user.getX() + GameScreen.imageTile / 2f, user.getY() + offsetA, target.getX() + GameScreen.imageTile / 2f, target.getY() + offsetD, 3f, Color.valueOf("#ffffff")));
         System.out.printf("%s attack %s for %d damage!\n", user.getName(), target.getName(), damageReduced);

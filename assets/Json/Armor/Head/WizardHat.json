@@ -3,7 +3,7 @@
   "requiredCon": 0,
   "requiredDex": 0,
   "requiredInt": 10,
-  "physicalDef": 30,
+  "physicalDef": 1,
   "magicalDef": 5,
   "type": "Head"
 }

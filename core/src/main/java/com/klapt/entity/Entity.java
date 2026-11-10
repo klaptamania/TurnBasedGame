@@ -36,7 +36,7 @@ public class Entity implements Gacha {
     String textureName;
     String weaponPath;
     String passivePath;
-    String[] armorPaths = new String[5];
+    String[] armorPaths = new String[6];
     String[] activeSkillPaths = new String[5];
     String[] moveSetPath = new String[5];
 
@@ -57,13 +57,13 @@ public class Entity implements Gacha {
 
     //================Equipment=================//
     Item weapon;
-    Item[] armor = new Item[5];
+    Item[] armor = new Item[6];
 
     //=================Skill====================//
     Skill passive;
     List<Skill> activeSkill = new ArrayList<>();
     List<Move> moveSet = new ArrayList<>();
-    HashMap<String, Integer> status = new HashMap<>();
+    HashMap<String, Float> status = new HashMap<>();
     List<String> removeKeySet = new ArrayList<>();
 
     //===============Animation==================//
@@ -78,11 +78,11 @@ public class Entity implements Gacha {
 
     public Entity() {
         for (int i = 0; i < 5; i++) {
-            String name = "BA" + Integer.toString(i + 1);
+            String name = "BA" + (i+1);
             frames[i] = new TextureRegion(Main.getAm().getTexture(name));
         }
 
-        basicAttack = new Animation<TextureRegion>(0.155f, frames);
+        basicAttack = new Animation<>(0.155f, frames);
     }
 
     public static float calculateStats(int stat, float baseRate) {
@@ -130,6 +130,14 @@ public class Entity implements Gacha {
 
     public boolean isThisState(State state) { return currentState == state; }
 
+    public List<Move> getMoveSet(){
+        List<Move> mList = new ArrayList<>(this.moveSet);
+        if(this.getWeapon() != null && !this.getWeapon().getMoveSet().isEmpty()){
+            mList.addAll(this.getWeapon().getMoveSet());
+        }
+        return mList;
+    }
+
 
     //Condition
 
@@ -149,7 +157,7 @@ public class Entity implements Gacha {
         return status.containsKey(name);
     }
 
-    public void addStatusCondition(String name, int duration) {
+    public void addStatusCondition(String name, float duration) {
         status.put(name, duration);
     }
 
@@ -225,13 +233,9 @@ public class Entity implements Gacha {
         return Math.min(Math.round(finalDodge), 95);
     }
 
-    public void skillActivation(List<Entity> allies, List<Entity> enemies, int userIndex, boolean isAllyTurn) {
-//        SkillManager.skillActivation(allies, enemies, userIndex, isAllyTurn);
-    }
-
     public void load(int index) {
         this.index = index;
-        name += " " + Integer.toString(index);
+        name += " " + (index);
 
         if (weaponPath != null && !weaponPath.isEmpty()) {
             weapon = GameScreen.json.fromJson(Item.class, Gdx.files.internal(weaponPath));
@@ -269,17 +273,20 @@ public class Entity implements Gacha {
                         case "Head":
                             armor[0] = temp;
                             break;
-                        case "Arm":
+                        case "Body":
                             armor[1] = temp;
                             break;
-                        case "Body":
+                        case "Shoulder":
                             armor[2] = temp;
                             break;
-                        case "Leg":
+                        case "Arm":
                             armor[3] = temp;
                             break;
-                        case "Feet":
+                        case "Leg":
                             armor[4] = temp;
+                            break;
+                        case "Feet":
+                            armor[5] = temp;
                             break;
                     }
                     maxPoise += temp.getPoise();
@@ -288,7 +295,7 @@ public class Entity implements Gacha {
         }
 
         if (textureName != null && !textureName.isEmpty()) {
-            entityTexture = new EntityTexture(textureName, weapon.getName(), armor);
+            entityTexture = new EntityTexture(textureName, weapon != null ? weapon.getName() : "", armor);
         }
 
         //Increase HP due to CON

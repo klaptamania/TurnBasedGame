@@ -1,6 +1,9 @@
 package com.klapt.movement;
 
+import com.badlogic.gdx.Gdx;
+import com.klapt.entity.Entity;
 import com.klapt.interfacePack.Gacha;
+import com.klapt.main.GameScreen;
 import lombok.Setter;
 
 @lombok.Data
@@ -21,6 +24,19 @@ public class Move implements Gacha {
 
     public Move(){}
 
+    public float getSkillCastSpeed(Entity user){
+        float scale = user.getWeapon() != null ? user.getWeapon().getHeavyFloat() : 1;
+        return skillCastSpeed * scale;
+    }
+    public float getSkillCastNeed(Entity user){
+        float scale = user.getWeapon() != null ? user.getWeapon().getHeavyFloat() : 1;
+        return skillCastNeed * scale;
+    }
+    public float getSkillRecoverTime(Entity user){
+        float scale = user.getWeapon() != null ? user.getWeapon().getHeavyFloat() : 1;
+        return skillRecoverTime * scale;
+    }
+
     @Override
     public int getWeight() {
         return moveWeight;
@@ -28,5 +44,24 @@ public class Move implements Gacha {
 
     public void startCD() {
         cdLeft = cooldown;
+        used = true;
+    }
+
+    private static Move waiting = null;
+    private static Move block = null;
+
+    public static Move getWaitingSkill(){
+        if(waiting == null){
+            waiting = GameScreen.json.fromJson(Move.class, Gdx.files.internal("Json/Move/Waiting.json"));
+        }
+
+        return waiting;
+    }
+    public static Move getBlockSkill(){
+        if(block == null){
+            block = GameScreen.json.fromJson(Move.class, Gdx.files.internal("Json/Move/Block.json"));
+        }
+
+        return block;
     }
 }

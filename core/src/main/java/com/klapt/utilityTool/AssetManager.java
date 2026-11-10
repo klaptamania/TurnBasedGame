@@ -28,6 +28,8 @@ public class AssetManager {
         textures.put("Chef's Knife", new Texture(Gdx.files.internal("Image/Weapon/Light/chefKnife.png")));
         textures.put("Katana", new Texture(Gdx.files.internal("Image/Weapon/Medium/katana.png")));
         textures.put("Butcher Sword", new Texture(Gdx.files.internal("Image/Weapon/Heavy/butcherSword.png")));
+        textures.put("Zweihander", new Texture(Gdx.files.internal("Image/Weapon/Heavy/Zweihander.png")));
+        textures.put("Bow", new Texture(Gdx.files.internal("Image/Weapon/Light/bow.png")));
 
 
         //Armor
@@ -37,6 +39,8 @@ public class AssetManager {
         textures.put("Iron Helm", new Texture(Gdx.files.internal("Image/Armor/Head/iron_helm.png")));
         textures.put("Iron Boots", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBoots.png")));
         textures.put("Iron Gauntlet", new Texture(Gdx.files.internal("Image/Armor/Arm/iron_gauntlet.png")));
+        textures.put("Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloak.png")));
+        textures.put("Wizard Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/wizardCloak.png")));
 
         //Animation
         textures.put("BA1", new Texture(Gdx.files.internal("Ani/Basic Attack/frame_001.png")));
@@ -62,11 +66,18 @@ public class AssetManager {
         textures.put("QuickSnapSheet", new Texture(Gdx.files.internal("Ani/Effect/quickSnap.png")));
         textures.put("ReviveSheet", new Texture(Gdx.files.internal("Ani/Effect/revive.png")));
         textures.put("StaggeredSheet", new Texture(Gdx.files.internal("Ani/Effect/staggered.png")));
+        textures.put("PenetrateArrowSheet", new Texture(Gdx.files.internal("Ani/Effect/penetrateArrow.png")));
+        textures.put("WaitingSheet", new Texture(Gdx.files.internal("Ani/Effect/WaitingSheet.png")));
+        textures.put("BlockSheet", new Texture(Gdx.files.internal("Ani/Effect/Shielded.png")));
+        textures.put("PerfectBlockSheet", new Texture(Gdx.files.internal("Ani/Effect/PerfectBlock.png")));
 
         //Move
         textures.put("StraightPunchSheet", new Texture(Gdx.files.internal("Ani/Move/StraightPunch.png")));
         textures.put("SweepSheet", new Texture(Gdx.files.internal("Ani/Move/Sweep.png")));
         textures.put("SmashSheet", new Texture(Gdx.files.internal("Ani/Move/Smash.png")));
+        textures.put("ShootingArrowSheet", new Texture(Gdx.files.internal("Ani/Move/shootingArrow.png")));
+        textures.put("FireballSheet", new Texture(Gdx.files.internal("Ani/Move/fireBallCasting.png")));
+        textures.put("ThunderboltMoveSheet", new Texture(Gdx.files.internal("Ani/Move/thunderbolt.png")));
 
         //UI
         textures.put("HealthGrayBar", new Texture(Gdx.files.internal("Image/UI/grayHealthBar.png")));
@@ -74,15 +85,18 @@ public class AssetManager {
         textures.put("AttackIcon", new Texture(Gdx.files.internal("Image/UI/Icon/AttackIcon.png")));
         textures.put("SkillsIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon.png")));
         textures.put("WaitingIcon", new Texture(Gdx.files.internal("Image/UI/Icon/WaitingIcon.png")));
+        textures.put("BlockIcon", new Texture(Gdx.files.internal("Image/UI/Icon/Block.png")));
         textures.put("ThrustIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/ThrustIcon.png")));
         textures.put("ThunderboltIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/ThunderboltIcon.png")));
         textures.put("FireballIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/FireballIcon.png")));
         textures.put("IaidoIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/IaidoIcon.png")));
         textures.put("ReflectionIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/Reflect.png")));
+        textures.put("Penetrate ArrowIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/Penetrate_Arrow.png")));
 
         textures.put("SmashIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Smash.png")));
         textures.put("Straight PunchIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/straightPunch.png")));
         textures.put("SweepIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Sweep.png")));
+        textures.put("Shooting ArrowIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/shootingArrow.png")));
     }
 
     public Texture getTexture(String name){

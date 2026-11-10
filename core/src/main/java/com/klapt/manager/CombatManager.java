@@ -5,12 +5,14 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.klapt.entity.Enemy;
 import com.klapt.entity.Entity;
@@ -119,38 +121,90 @@ public class CombatManager {
 
         System.out.printf("%s have %d HP!\n", currentEntity.getName(), currentEntity.getHp());
 
+        Actor invisibleButton = new Actor();
+        invisibleButton.setName(currentEntity.getName());
+        invisibleButton.setBounds(currentEntity.getX(), currentEntity.getY(),GameScreen.imageTile,GameScreen.imageTile);
+        invisibleButton.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                showStatusTable(currentEntity);
+                Gdx.app.log("CLICKED","");
+            }
+        });
+        stage.addActor(invisibleButton);
+    }
+    private void showStatusTable(Entity entity){
+        boolean isPlayer = entity == player;
+        String name = isPlayer ? "Player Status" : "Opponent Status" ;
+
+        Table statusTable = this.stage.getRoot().findActor(name);
+        if(statusTable != null ){
+            statusTable.remove();
+            return;
+        }else {
+            if(entity.getStatus() == null || entity.getStatus().isEmpty()) return;
+
+            if(isPlayer && stage.getRoot().findActor("Opponent Status") != null) stage.getRoot().findActor("Opponent Status").remove();
+            if(!isPlayer && stage.getRoot().findActor("Player Status") != null) stage.getRoot().findActor("Player Status").remove();
+
+            statusTable = new Table();
+            statusTable.setName(name);
+            statusTable.setFillParent(true);
+            statusTable.setDebug(true);
+            statusTable.top().left();
+            statusTable.padTop(150f);
+            stage.addActor(statusTable);
+        }
+
+        for(String status : entity.getStatus().keySet()){
+            String str = "%s : %.2f";
+            Label statusLabel = new Label(String.format(str, status, entity.getStatus().get(status)), Main.getAm().getSkin());
+            statusTable.add(statusLabel).left();
+            statusTable.row();
+        }
     }
 
-    private void reduceCooldown(float time, Move pException, Move oException) {
-        MoveManager.onCDSkill(player, time, pException);
-        MoveManager.onCDSkill(opponent, time, oException);
+    private void reduceCooldown(float time) {
+        MoveManager.onCDSkill(player, time);
+        MoveManager.onCDSkill(opponent, time);
     }
 
     private void updateLabelText() {
         if (pTimeLabel != null && player != null && opponent != null) {
-            pTimeLabel.setText(String.format("Player: %.2f", player.getActionTime()));
-            oTimeLabel.setText(String.format("Opponent: %.2f", opponent.getActionTime()));
+            float pTime = player.getActionTime();
+            float oTime = opponent.getActionTime();
+
+            Move pSkill = EntityBehavior.getSkillFromMove(player);
+            Move oSkill = EntityBehavior.getSkillFromMove(opponent);
+
+            float pCastSpeed = (pSkill != null) ? pSkill.getSkillCastSpeed(player) : 0f;
+            float oCastSpeed = (oSkill != null) ? oSkill.getSkillCastSpeed(opponent) : 0f;
+
+            float pCurrentActionTime = pCastSpeed + pTime;
+            float oCurrentActionTime = oCastSpeed + oTime;
+
+            pTimeLabel.setText(String.format("Player: %.2f", pCurrentActionTime));
+            oTimeLabel.setText(String.format("Opponent: %.2f", oCurrentActionTime));
 
             pStateLabel.setText(player.getCurrentState().toString());
             oStateLabel.setText(opponent.getCurrentState().toString());
         }
     }
 
-    private void actionTimeProcessor(float deltaTime){
-
+    private void actionTimeProcessor(){
         CombatAction pCA = player.getCurrentAction();
         CombatAction oCA = opponent.getCurrentAction();
 
-        if (pCA != null && pCA.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
+        if (pCA != null) {
             Move pSkillCheck = EntityBehavior.getSkillFromMove(player);
-            if (pSkillCheck != null && "Move".equals(pSkillCheck.getType()) && !MoveRendering.effectsAnim.containsKey("P")) {
+            if (pSkillCheck != null && !MoveRendering.effectsAnim.containsKey("P")) {
                 MoveRendering.effectsAnim.put("P", new MoveEffect(player.getX(), player.getY(), pSkillCheck.getName(), player));
             }
         }
 
-        if (oCA != null && oCA.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
+        if (oCA != null) {
             Move oSkillCheck = EntityBehavior.getSkillFromMove(opponent);
-            if (oSkillCheck != null && "Move".equals(oSkillCheck.getType()) && !MoveRendering.effectsAnim.containsKey("O")) {
+            if (oSkillCheck != null && !MoveRendering.effectsAnim.containsKey("O")) {
                 MoveRendering.effectsAnim.put("O", new MoveEffect(opponent.getX(), opponent.getY(), oSkillCheck.getName(), opponent));
             }
         }
@@ -163,8 +217,8 @@ public class CombatManager {
         float pActionTime = player.getActionTime();
         float oActionTime = opponent.getActionTime();
 
-        float pCastSpeed = (pSkill != null) ? pSkill.getSkillCastSpeed() : 0f;
-        float oCastSpeed = (oSkill != null) ? oSkill.getSkillCastSpeed() : 0f;
+        float pCastSpeed = (pSkill != null) ? pSkill.getSkillCastSpeed(player) : 0f;
+        float oCastSpeed = (oSkill != null) ? oSkill.getSkillCastSpeed(opponent) : 0f;
 
         float pCurrentActionTime = pCastSpeed + pActionTime;
         float oCurrentActionTime = oCastSpeed + oActionTime;
@@ -183,9 +237,12 @@ public class CombatManager {
                 firstTake = MathUtils.randomBoolean() ? player : opponent;
                 secondTake = (firstTake == player) ? opponent : player;
                 both = true;
-                reduceCooldown(pCurrentActionTime, pSkill, oSkill);
+                reduceCooldown(pCurrentActionTime);
 
-                firstTake.setActionTime((pSkill != null) ? pSkill.getSkillRecoverTime() : 1.0f);
+                EntityBehavior.statusProcessing(player, pCurrentActionTime);
+                EntityBehavior.statusProcessing(opponent, pCurrentActionTime);
+
+                firstTake.setActionTime((pSkill != null) ? pSkill.getSkillRecoverTime(firstTake) : 1.0f);
                 secondTake.setActionTime(0);
 
                 isTurnPrepared = true;
@@ -195,14 +252,17 @@ public class CombatManager {
             Move fSkill = EntityBehavior.getSkillFromMove(firstTake);
             Move sSkill = EntityBehavior.getSkillFromMove(secondTake);
 
-            float fCast = (fSkill != null) ? fSkill.getSkillCastSpeed() : 0f;
-            float sCast = (sSkill != null) ? sSkill.getSkillCastSpeed() : 0f;
-            float fRecover = (fSkill != null) ? fSkill.getSkillRecoverTime() : 1.0f;
+            float fCast = (fSkill != null) ? fSkill.getSkillCastSpeed(firstTake) : 0f;
+            float sCast = (sSkill != null) ? sSkill.getSkillCastSpeed(secondTake) : 0f;
+            float fRecover = (fSkill != null) ? fSkill.getSkillRecoverTime(firstTake) : 1.0f;
 
             secondTake.setActionTime((sCast + secondTake.getActionTime()) - (fCast + firstTake.getActionTime()));
             firstTake.setActionTime(fRecover);
 
-            reduceCooldown(fCast + firstTake.getActionTime(), fSkill, sSkill);
+            reduceCooldown(fCast + firstTake.getActionTime());
+            EntityBehavior.statusProcessing(firstTake, fCast + firstTake.getActionTime());
+            EntityBehavior.statusProcessing(secondTake, fCast + firstTake.getActionTime());
+
             isTurnPrepared = true;
             updateLabelText();
             Gdx.app.log("AFTER ATTACK", String.format("Player actionTime: %f %s, Opponent actionTime: %f %s\n",
@@ -230,7 +290,9 @@ public class CombatManager {
                 if (currentState != CombatState.START_TURN) currentState = CombatState.ENEMY_THINKING;
             }
 
-            reduceCooldown(min, null, null);
+            reduceCooldown(min);
+            EntityBehavior.statusProcessing(firstTake, min);
+            EntityBehavior.statusProcessing(secondTake, min);
             updateLabelText();
             Gdx.app.log("CHECKING RECOVER", String.format("Player actionTime: %f, Opponent actionTime: %f\n", player.getActionTime(), opponent.getActionTime()));
 
@@ -241,17 +303,21 @@ public class CombatManager {
         if (player.isThisState(Entity.State.CASTING) && opponent.isThisState(Entity.State.RECOVERY)) {
             //If opponent recover faster than player casting
             if (oCurrentActionTime <= pCurrentActionTime) {
-                player.setActionTime(-oCurrentActionTime);
+                player.setActionTime(pActionTime -oCurrentActionTime);
                 opponent.setActionTime(0);
                 opponent.setCurrentState(Entity.State.IDLE);
                 currentState = CombatState.ENEMY_THINKING;
-                reduceCooldown(oCurrentActionTime, pSkill, null);
+                reduceCooldown(oCurrentActionTime);
+                EntityBehavior.statusProcessing(player, oCurrentActionTime);
+                EntityBehavior.statusProcessing(opponent, oCurrentActionTime);
             } else { //If player casting faster than opponent recover
                 firstTake = player;
                 secondTake = opponent;
                 opponent.setActionTime(oActionTime - pCastSpeed);
-                player.setActionTime((pSkill != null) ? pSkill.getSkillRecoverTime() : 1.0f);
-                reduceCooldown(pCastSpeed, pSkill, null);
+                player.setActionTime((pSkill != null) ? pSkill.getSkillRecoverTime(player) : 1.0f);
+                EntityBehavior.statusProcessing(opponent, pCastSpeed);
+                EntityBehavior.statusProcessing(player, pCastSpeed);
+                reduceCooldown(pCastSpeed);
                 isTurnPrepared = true;
             }
             Gdx.app.log("CHECKING RECOVER", String.format("Player actionTime: %f, Opponent actionTime: %f\n", player.getActionTime(), opponent.getActionTime()));
@@ -262,23 +328,26 @@ public class CombatManager {
         //If player is recovering while opponent is casting
         if (player.isThisState(Entity.State.RECOVERY) && opponent.isThisState(Entity.State.CASTING)) {
             if (pCurrentActionTime <= oCurrentActionTime) {
-                opponent.setActionTime(-pCurrentActionTime);
+                opponent.setActionTime(oActionTime - pCurrentActionTime);
                 player.setActionTime(0);
                 player.setCurrentState(Entity.State.IDLE);
                 currentState = CombatState.START_TURN;
-                reduceCooldown(pCurrentActionTime, null, oSkill);
+                reduceCooldown(pCurrentActionTime);
+                EntityBehavior.statusProcessing(player, pCurrentActionTime);
+                EntityBehavior.statusProcessing(opponent, pCurrentActionTime);
             } else {
                 firstTake = opponent;
                 secondTake = player;
                 player.setActionTime(pActionTime - oCastSpeed);
-                opponent.setActionTime((oSkill != null) ? oSkill.getSkillRecoverTime() : 1.0f);
-                reduceCooldown(oCastSpeed, null, oSkill);
+                opponent.setActionTime((oSkill != null) ? oSkill.getSkillRecoverTime(opponent) : 1.0f);
+                reduceCooldown(oCastSpeed);
+                EntityBehavior.statusProcessing(player, oCastSpeed);
+                EntityBehavior.statusProcessing(opponent, oCastSpeed);
                 isTurnPrepared = true;
             }
             Gdx.app.log("CHECKING RECOVER", String.format("Player actionTime: %f, Opponent actionTime: %f\n", player.getActionTime(), opponent.getActionTime()));
 
             updateLabelText();
-            return;
         }
     }
     private void executing(Entity first, Entity second, float deltaTime) {
@@ -286,36 +355,45 @@ public class CombatManager {
         if (!progress1) {
             progress1 = true;
             if (first.isThisState(Entity.State.CASTING)) {
+                Gdx.app.log("ATTACK", "FIRST ATTACK!");
                 moveProcessing(first);
-                first.setCurrentState(Entity.State.RECOVERY);
                 if(second.getCurrentPoise() <= 0) EffectRenderer.effectsAnim.add(new Effect(second.getX(), second.getY(),"STAGGERED"));
+                first.setCurrentState(Entity.State.RECOVERY);
             }
         }
 
         if (!progress2 && delayedProcessing >= 0.4f) {
             progress2 = true;
             if (second.isThisState(Entity.State.CASTING) && second.isAlive()) {
-
+                Move sMove = EntityBehavior.getSkillFromMove(second);
                 if(second.getCurrentPoise() <= 0){
                     EntityBehavior.breakPoisePenalty(second);
                     Gdx.app.log("POISE BREAK", second.getName() + '\n');
+                    sMove.startCD();
                 }else{
                     Move s = EntityBehavior.getSkillFromMove(second);
-                    float fullTime = s.getSkillCastSpeed() - second.getActionTime();
 
-                    if (fullTime >= s.getSkillCastNeed()) {
-                        if(fullTime < s.getSkillCastSpeed()){
-                            second.setHalfCast(true);
-                            second.setHalfCastBonus(fullTime);
-                        }
-                        moveProcessing(second);
-                        second.setActionTime(s.getSkillRecoverTime());
-                        Gdx.app.log("SECOND ATTACK", "");
+                    if(second.containStatus("SILENCE")){
+                        s.startCD();
+                        second.setCastSkill(false);
                     }else{
-                        second.setCurrentState(Entity.State.RECOVERY);
-                        Gdx.app.log("SKILL BREAK", String.format("Player: %f | Opponent: %f\n", player.getActionTime(), opponent.getActionTime()));
+                        float fullTime = s.getSkillCastSpeed(second) - second.getActionTime();
+                        System.out.printf("[TEST] Time: %f | CurrentTime: %f\n", s.getSkillCastSpeed(second), fullTime);
+                        if (fullTime >= s.getSkillCastNeed(second) && first.getCurrentAction().getType()!= CombatAction.ActionType.WAITING) {
+                            if(fullTime < s.getSkillCastSpeed(second)){
+                                second.setHalfCast(true);
+                                second.setHalfCastBonus(fullTime);
+                                Gdx.app.log("HALF!",second.getName());
+                            }
+                            moveProcessing(second);
+                            second.setActionTime(s.getSkillRecoverTime(second));
+                            second.setCurrentState(Entity.State.RECOVERY);
+                            Gdx.app.log("SECOND ATTACK", "");
+                        }else{
+                            second.setActionTime(second.getActionTime() - s.getSkillCastSpeed(second));
+                        }
                     }
-                    second.setCurrentState(Entity.State.RECOVERY);
+
                 }
 
                 updateLabelText();
@@ -342,12 +420,6 @@ public class CombatManager {
     }
 
     private void overTime() {
-        EntityBehavior.statusProcessing(player);
-        EntityBehavior.statusProcessing(opponent);
-
-        EntityBehavior.clearingStatus(player);
-        EntityBehavior.clearingStatus(opponent);
-
         EntityBehavior.stunProgress(player);
         EntityBehavior.stunProgress(opponent);
 
@@ -378,11 +450,16 @@ public class CombatManager {
                 MoveManager.moveActivation(entity, entity == player ? opponent : player, action.getIndex(), entity == player);
                 break;
             case CombatAction.ActionType.SKILL_ACTIVATION:
+                Gdx.app.log("SKILL", EntityBehavior.getSkillFromMove(entity).getName());
                 if (action.getIndex() < 0) return;
                 MoveManager.skillActivation(entity, entity == player ? opponent : player, action.getIndex(), entity == player);
                 break;
             case CombatAction.ActionType.WAITING:
-                entity.addStatusCondition("STUN", 1);
+                if(action.getIndex() == -1){
+                    break;
+                }else if(action.getIndex() == -2){
+                    entity.addStatusCondition("Blocking", Move.getBlockSkill().getCooldown());
+                }
                 break;
         }
         entity.setCurrentAction(CombatAction.none());
@@ -458,11 +535,13 @@ public class CombatManager {
 
     public void executePlayerSkillActivation() {
         clearUI();
+        player.setCurrentState(Entity.State.CASTING);
         currentState = CombatState.ENEMY_THINKING;
     }
 
     public void executePlayerMoveActivation() {
         clearUI();
+        player.setCurrentState(Entity.State.CASTING);
         currentState = CombatState.ENEMY_THINKING;
     }
 
@@ -473,7 +552,19 @@ public class CombatManager {
     }
 
     private void clearUI() {
-        stage.getRoot().clearChildren();
+        Array<Actor> actors = stage.getActors();
+
+        for (int i = actors.size - 1; i >= 0; i--) {
+            Actor actor = actors.get(i);
+
+            if (actor.getName() == null ||
+                (!actor.getName().contentEquals(player.getName()) &&
+                    !actor.getName().contentEquals(opponent.getName()) &&
+                    !actor.getName().contentEquals("Player Status")) &&
+                    !actor.getName().contentEquals("Opponent Status")) {
+                actor.remove();
+            }
+        }
         stage.addActor(actionTimeTable);
     }
 
@@ -508,7 +599,6 @@ public class CombatManager {
                     if (player.isThisState(Entity.State.IDLE)) {
                         Gdx.app.log("==========PLAYER===========","");
                         showPlayerUI();
-                        player.setCurrentState(Entity.State.CASTING);
                         currentState = CombatState.WAIT_FOR_INPUT;
                     } else currentState = CombatState.ENEMY_THINKING;
 
@@ -528,7 +618,7 @@ public class CombatManager {
                 break;
             case EXECUTE_ACTION:
                 if (!isTurnPrepared) {
-                    actionTimeProcessor(deltaTime);
+                    actionTimeProcessor();
                 }
                 if (isTurnPrepared) executing(firstTake, secondTake, deltaTime);
 

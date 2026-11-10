@@ -1,0 +1,31 @@
+{
+  "name": "Archer",
+  "hp": 100,
+  "maxHp": 100,
+  "con": 30,
+  "dex": 50,
+  "intel": 10,
+  "wis": 15,
+  "str": 50,
+  "skillPoint": 100,
+  "spRegen": 55,
+  "textureName": "Person",
+  "weaponPath": "Json/Weapon/Light/Bow.json",
+  "moveSetPath": [
+    "Json/Move/Straight_Punch.json"
+  ],
+  "moves": [
+    {
+      "name": "M 0",
+      "moveWeight" : 10
+    },
+    {
+      "name": "M 1",
+      "moveWeight": 50
+    },
+    {
+      "name": "S 0",
+      "moveWeight": 50
+    }
+  ]
+}

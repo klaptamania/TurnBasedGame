@@ -29,11 +29,18 @@ public class AnimationHolder {
         container.put("QUICK_SNAP", new Animation<>(frameDuration, loadFrames("QuickSnapSheet")));
         container.put("REVIVE", new Animation<>(frameDuration, loadFrames("ReviveSheet")));
         container.put("STAGGERED", new Animation<>(frameDuration, loadFrames("StaggeredSheet")));
+        container.put("PENETRATE_ARROW", new Animation<>(frameDuration, loadFrames("PenetrateArrowSheet")));
+        container.put("PERFECT_BLOCK", new Animation<>(frameDuration, loadFrames("PerfectBlockSheet")));
 
         //MOVE
         container.put("Straight Punch", new Animation<>(frameDuration, loadFrames("StraightPunchSheet")));
         container.put("Sweep", new Animation<>(frameDuration, loadFrames("SweepSheet")));
         container.put("Smash", new Animation<>(frameDuration, loadFrames("SmashSheet")));
+        container.put("Shooting Arrow", new Animation<>(frameDuration, loadFrames("ShootingArrowSheet")));
+        container.put("Waiting", new Animation<>(frameDuration, loadFrames("WaitingSheet")));
+        container.put("Block", new Animation<>(frameDuration, loadFrames("BlockSheet")));
+        container.put("Fireball", new Animation<>(frameDuration, loadFrames("FireballSheet")));
+        container.put("Thunderbolt", new Animation<>(frameDuration, loadFrames("ThunderboltMoveSheet")));
     }
 
     public static Animation<TextureRegion> get(String key) {
