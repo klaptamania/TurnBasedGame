@@ -9,9 +9,7 @@ import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.main.GameScreen;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
-import com.klapt.rendering.MoveRendering;
 import com.klapt.skill.Effect;
-import com.klapt.skill.MoveEffect;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.DamageText;
 import com.klapt.utilityTool.LineDrawer;
@@ -152,16 +150,16 @@ public class MoveManager {
             offsetA = GameScreen.imageTile;
         } else offsetD = GameScreen.imageTile;
 
+        s.startCD();
+        user.reduceSP(s.getCost());
+        s.setUsed(true);
+
         switch (s.getName()) {
             case "Fireball":
                 Gdx.app.log("SKILL", String.format("SkillPoint: %d | Cost: %d", user.getSkillPoint(), s.getCost()));
                 if (user.getSkillPoint() >= s.getCost()) {
 
-                    s.startCD();
-                    user.reduceSP(s.getCost());
-
                     System.out.printf("%s use FIRE BALL!\n", user.getName());
-                    s.setUsed(true);
 
                     Entity originalUser = user;
                     user = activeReflection(user, target);
@@ -203,6 +201,15 @@ public class MoveManager {
                         System.out.printf("SEVERED BURN! %s lost %d HP!\n", target.getName(), amount);
                         return;
                     }
+                    if (target.isAlive() && target.containStatus("PARALYZED")) {
+                        int amount = Math.round(target.getMaxHp() * 0.25f);
+                        EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.IGNITED);
+
+                        System.out.printf("SEVERED BLOWN! %s lost %d HP!\n", target.getName(), amount);
+                        return;
+                    }
+
+
                     target.addStatusCondition("IGNITED", s.getDuration());
                     System.out.printf("%s is on fire!\n", target.getName());
                 }
@@ -212,9 +219,6 @@ public class MoveManager {
             case "Thunderbolt":
                 Gdx.app.log("SKILL", String.format("SkillPoint: %d | Cost: %d", user.getSkillPoint(), s.getCost()));
                 if (user.getSkillPoint() >= s.getCost()) {
-
-                    s.startCD();
-                    user.reduceSP(s.getCost());
 
                     System.out.printf("%s use Thunderbolt!\n", user.getName());
 
@@ -263,16 +267,19 @@ public class MoveManager {
                             System.out.printf("%s was struck by a thunderbolt for %d damage!\n", target.getName(), damageReduced);
                         }
 
+                        if (target.isAlive() && target.containStatus("IGNITED")) {
+                            int amount = Math.round(target.getMaxHp() * 0.25f);
+                            EntityBehavior.reduceHP(target, user, amount, DamageText.TypeText.PARALYZE);
+
+                            System.out.printf("SEVERED BLOWN! %s lost %d HP!\n", target.getName(), amount);
+                            return;
+                        }
+
                     }
-                    s.setUsed(true);
                 }
                 break;
 
             case "Self Heal":
-                s.startCD();
-                user.reduceSP(s.getCost());
-                s.setUsed(true);
-
                 user.increaseHP(damage);
 
                 DamageText.createDamageText(damage, DamageText.TypeText.HEAL, user.getX(), user.getY());
@@ -283,9 +290,6 @@ public class MoveManager {
                 break;
 
             case "Buff Str":
-                s.startCD();
-                user.reduceSP(s.getCost());
-                s.setUsed(true);
 
                 EffectRenderer.effectsAnim.add(new Effect(user.getX(), user.getY(), "STR_BUFF"));
 
@@ -301,9 +305,6 @@ public class MoveManager {
                 break;
 
             case "Quick Snap": {
-                s.startCD();
-                user.reduceSP(s.getCost());
-                s.setUsed(true);
 
                 EffectRenderer.effectsAnim.add(new Effect(user.getX(), user.getY(), "QUICK_SNAP"));
                 user.setAlreadyAttack(true);
@@ -342,10 +343,6 @@ public class MoveManager {
 
             //================================================Physical===========================================================//
             case "Iaido": {
-
-                s.startCD();
-                s.setUsed(true);
-                user.reduceSP(s.getCost());
 
                 System.out.printf("%s use Iaido!\n", user.getName());
 
@@ -396,9 +393,6 @@ public class MoveManager {
             }
 
             case "Reflection":
-                s.startCD();
-                s.setUsed(true);
-                user.reduceSP(s.getCost());
 
                 System.out.printf("%s use Reflection!\n", user.getName());
                 user.setAlreadyAttack(true);
@@ -408,9 +402,6 @@ public class MoveManager {
                 break;
 
             case "Counter Attack":
-                s.startCD();
-                s.setUsed(true);
-                user.reduceSP(s.getCost());
                 user.setAlreadyAttack(false);
 
                 EffectRenderer.effectsAnim.add(new Effect(user.getX(), user.getY(), "REFLECT"));
@@ -418,9 +409,6 @@ public class MoveManager {
                 break;
 
             case "Thrust": {
-                s.startCD();
-                s.setUsed(true);
-                user.reduceSP(s.getCost());
 
                 System.out.printf("%s use Thrust!\n", user.getName());
                 user.setAlreadyAttack(true);
@@ -485,9 +473,6 @@ public class MoveManager {
                 break;
             }
             case "Penetrate Arrow": {
-                s.startCD();
-                s.setUsed(true);
-                user.reduceSP(s.getCost());
 
                 System.out.printf("%s use Penetrate Arrow!\n", user.getName());
                 user.setAlreadyAttack(true);

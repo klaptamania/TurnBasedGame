@@ -9,7 +9,7 @@
   "str": 10,
   "skillPoint": 100,
   "spRegen": 55,
-  "textureName": "Person",
+  "textureName": "Human",
   "armorPaths": [
     "Json/Armor/Head/WizardHat.json",
     "Json/Armor/Shoulder/WizardCloak.json"

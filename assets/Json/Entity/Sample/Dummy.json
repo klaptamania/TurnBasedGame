@@ -9,7 +9,7 @@
   "str": 90,
   "skillPoint" : 100,
   "spRegen": 15,
-  "textureName": "Person",
+  "textureName": "Human",
 //  "armorPaths": [
 //    "Json/Armor/Body/IronChestplate.json",
 //    "Json/Armor/Head/IronHelm.json",

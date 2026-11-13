@@ -18,7 +18,9 @@ public class AssetManager {
 
     private void getAllTexture() {
         textures.put("Temper", new Texture(Gdx.files.internal("Entity/temper.png")));
-        textures.put("Person", new Texture(Gdx.files.internal("Entity/sad.png")));
+        textures.put("Human", new Texture(Gdx.files.internal("Entity/human.png")));
+        textures.put("Elf", new Texture(Gdx.files.internal("Entity/elf.png")));
+        textures.put("Dwarf", new Texture(Gdx.files.internal("Entity/dwarf.png")));
         textures.put("BGTemper", new Texture(Gdx.files.internal("Background/psor.png")));
         textures.put("Bone", new Texture(Gdx.files.internal("Entity/bone.png")));
 
@@ -97,6 +99,10 @@ public class AssetManager {
         textures.put("Straight PunchIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/straightPunch.png")));
         textures.put("SweepIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Sweep.png")));
         textures.put("Shooting ArrowIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/shootingArrow.png")));
+
+        textures.put("[Button]Generate", new Texture(Gdx.files.internal("Image/UI/Button/GenerateButton.png")));
+        textures.put("[Button]Confirm", new Texture(Gdx.files.internal("Image/UI/Button/ConfirmButton.png")));
+        textures.put("[Button]Reroll", new Texture(Gdx.files.internal("Image/UI/Button/RerollButton.png")));
     }
 
     public Texture getTexture(String name){

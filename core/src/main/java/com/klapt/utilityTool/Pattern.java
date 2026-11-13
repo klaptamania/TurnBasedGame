@@ -1,0 +1,54 @@
+package com.klapt.utilityTool;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.MathUtils;
+import com.klapt.main.Main;
+import lombok.Getter;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Pattern {
+
+    static List<Pattern> patterns;
+    @Getter
+    String race;
+    int cBegin, cEnd;
+    int dBegin, dEnd;
+    int sBegin, sEnd;
+    int wBegin, wEnd;
+    int iBegin, iEnd;
+    int spBegin, spEnd;
+    int srBegin, srEnd;
+    int pBegin, pEnd;
+
+    public Pattern(){}
+
+    public static void loadAll() {
+        patterns = load();
+    }
+
+    private static List<Pattern> load() {
+        Pattern[] array = Main.json.fromJson(Pattern[].class, Gdx.files.internal("Json/Entity/Pattern/AllPattern.json"));
+        return array != null ? Arrays.asList(array) : new ArrayList<>();
+    }
+    public static Pattern getRandomPattern(){
+        if(patterns.isEmpty()) return null;
+        return patterns.get(MathUtils.random(0, patterns.size()-1));
+    }
+
+    public int getRandomOf(String type){
+        return switch (type) {
+            case "con" -> MathUtils.random(cBegin, cEnd);
+            case "dex" -> MathUtils.random(dBegin, dEnd);
+            case "int" -> MathUtils.random(iBegin, iEnd);
+            case "wis" -> MathUtils.random(wBegin, wEnd);
+            case "str" -> MathUtils.random(sBegin, sEnd);
+            case "skillPoint" -> MathUtils.random(spBegin, spEnd);
+            case "spRegen" -> MathUtils.random(srBegin, srEnd);
+            case "poise" -> MathUtils.random(pBegin, pEnd);
+            default -> 0;
+        };
+    }
+}

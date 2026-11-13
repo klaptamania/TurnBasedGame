@@ -1,8 +1,6 @@
 package com.klapt.entity;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.equipment.Item;
 import com.klapt.interfacePack.Gacha;
@@ -70,20 +68,6 @@ public class Entity implements Gacha {
 
     float hurtCounter = 0;
     float x, y;
-
-    TextureRegion[] frames = new TextureRegion[5];
-    Animation<TextureRegion> basicAttack;
-    float stateCounter = 0;
-    boolean attackAnimation = false;
-
-    public Entity() {
-        for (int i = 0; i < 5; i++) {
-            String name = "BA" + (i+1);
-            frames[i] = new TextureRegion(Main.getAm().getTexture(name));
-        }
-
-        basicAttack = new Animation<>(0.155f, frames);
-    }
 
     public static float calculateStats(int stat, float baseRate) {
         if (stat <= 50) {
@@ -233,70 +217,8 @@ public class Entity implements Gacha {
         return Math.min(Math.round(finalDodge), 95);
     }
 
-    public void load(int index) {
-        this.index = index;
-        name += " " + (index);
-
-        if (weaponPath != null && !weaponPath.isEmpty()) {
-            weapon = GameScreen.json.fromJson(Item.class, Gdx.files.internal(weaponPath));
-        }
-
-        if (passivePath != null && !passivePath.isEmpty()) {
-            passive = GameScreen.json.fromJson(Skill.class, Gdx.files.internal(passivePath));
-        }
-
-        if (activeSkillPaths != null) {
-            for (String activeSkillPath : activeSkillPaths) {
-                if (activeSkillPath == null || activeSkillPath.isEmpty()) continue;
-                activeSkill.add(GameScreen.json.fromJson(Skill.class, Gdx.files.internal(activeSkillPath)));
-            }
-        }
-
-        if (moveSetPath != null) {
-            for (String activeMovePath : moveSetPath) {
-                if (activeMovePath == null || activeMovePath.isEmpty()) continue;
-                moveSet.add(GameScreen.json.fromJson(Move.class, Gdx.files.internal(activeMovePath)));
-            }
-        }
-
-        //Setup for poise
-        maxPoise = 40;
+    public void load(){
         maxPoise += Math.round(calculateStats(getCon(), 0.45f));
-
-        //load armor && update poise
-        if (armorPaths != null) {
-            for (String armorPath : armorPaths) {
-                if (armorPath == null || armorPath.isEmpty()) continue;
-                Item temp = GameScreen.json.fromJson(Item.class, Gdx.files.internal(armorPath));
-                if (temp != null && temp.getType() != null) {
-                    switch (temp.getType()) {
-                        case "Head":
-                            armor[0] = temp;
-                            break;
-                        case "Body":
-                            armor[1] = temp;
-                            break;
-                        case "Shoulder":
-                            armor[2] = temp;
-                            break;
-                        case "Arm":
-                            armor[3] = temp;
-                            break;
-                        case "Leg":
-                            armor[4] = temp;
-                            break;
-                        case "Feet":
-                            armor[5] = temp;
-                            break;
-                    }
-                    maxPoise += temp.getPoise();
-                }
-            }
-        }
-
-        if (textureName != null && !textureName.isEmpty()) {
-            entityTexture = new EntityTexture(textureName, weapon != null ? weapon.getName() : "", armor);
-        }
 
         //Increase HP due to CON
         maxHp += Math.round(calculateStats(con, 4f));
@@ -353,6 +275,70 @@ public class Entity implements Gacha {
         currentPoise = maxPoise;
     }
 
+    public void jsonLoad(int index) {
+        this.index = index;
+        name += " " + (index);
+
+        if (weaponPath != null && !weaponPath.isEmpty()) {
+            weapon = Main.json.fromJson(Item.class, Gdx.files.internal(weaponPath));
+        }
+
+        if (passivePath != null && !passivePath.isEmpty()) {
+            passive = Main.json.fromJson(Skill.class, Gdx.files.internal(passivePath));
+        }
+
+        if (activeSkillPaths != null) {
+            for (String activeSkillPath : activeSkillPaths) {
+                if (activeSkillPath == null || activeSkillPath.isEmpty()) continue;
+                activeSkill.add(Main.json.fromJson(Skill.class, Gdx.files.internal(activeSkillPath)));
+            }
+        }
+
+        if (moveSetPath != null) {
+            for (String activeMovePath : moveSetPath) {
+                if (activeMovePath == null || activeMovePath.isEmpty()) continue;
+                moveSet.add(Main.json.fromJson(Move.class, Gdx.files.internal(activeMovePath)));
+            }
+        }
+
+        load();
+
+        //load armor && update poise
+        if (armorPaths != null) {
+            for (String armorPath : armorPaths) {
+                if (armorPath == null || armorPath.isEmpty()) continue;
+                Item temp = Main.json.fromJson(Item.class, Gdx.files.internal(armorPath));
+                if (temp != null && temp.getType() != null) {
+                    switch (temp.getType()) {
+                        case "Head":
+                            armor[0] = temp;
+                            break;
+                        case "Body":
+                            armor[1] = temp;
+                            break;
+                        case "Shoulder":
+                            armor[2] = temp;
+                            break;
+                        case "Arm":
+                            armor[3] = temp;
+                            break;
+                        case "Leg":
+                            armor[4] = temp;
+                            break;
+                        case "Feet":
+                            armor[5] = temp;
+                            break;
+                    }
+                    maxPoise += temp.getPoise();
+                }
+            }
+        }
+
+        if (textureName != null && !textureName.isEmpty()) {
+            entityTexture = new EntityTexture(textureName, weapon != null ? weapon.getName() : "", armor);
+        }
+    }
+
     public void removeStatus(String name) {
         status.remove(name);
     }
@@ -370,5 +356,149 @@ public class Entity implements Gacha {
             skillLst.addAll(this.getWeapon().getActiveSkill());
         }
         return skillLst;
+    }
+
+    public static class EntityBuilder    {
+        int maxHp;
+        int con, dex, intel, str, wis;
+        int maxPoise = 0;
+
+        EntityTexture texture;
+
+        int spRegen, maxSkillPoint;
+
+        public EntityBuilder(){
+        }
+
+        public EntityBuilder maxHp(int amount){
+            this.maxHp = amount;
+            return this;
+        }
+        public EntityBuilder con(int amount){
+            this.con = amount;
+            return this;
+        }
+        public EntityBuilder dex(int amount){
+            this.dex = amount;
+            return this;
+        }
+        public EntityBuilder intel(int amount){
+            this.intel = amount;
+            return this;
+        }
+        public EntityBuilder str(int amount){
+            this.str = amount;
+            return this;
+        }
+        public EntityBuilder wis(int amount){
+            this.wis = amount;
+            return this;
+        }
+        public EntityBuilder skillPoint(int amount){
+            this.maxSkillPoint = amount;
+            return this;
+        }
+        public EntityBuilder spRegen(int amount){
+            this.spRegen = amount;
+            return this;
+        }
+        public EntityBuilder maxPoise(int amount){
+            this.maxPoise = amount;
+            return this;
+        }
+        public EntityBuilder texture(EntityTexture texture){
+            this.texture = texture;
+            return this;
+        }
+        public Entity build() {
+            return new Entity(this);
+        }
+    }
+    private Entity(EntityBuilder builder){
+        this.maxHp = builder.maxHp;
+        hp = maxHp;
+        this.con = builder.con;
+        this.dex = builder.dex;
+        this.str = builder.str;
+        this.wis = builder.wis;
+        this.intel = builder.intel;
+        this.maxSkillPoint = builder.maxSkillPoint;
+        this.skillPoint = this.maxSkillPoint;
+        this.spRegen = builder.spRegen;
+        this.maxPoise = builder.maxPoise;
+        this.currentPoise = maxPoise;
+        this.entityTexture = builder.texture;
+
+        load();
+    }
+    protected Entity(){
+
+    }
+
+    public Entity clone() {
+        Entity copy = new Entity();
+
+        // Stats
+        copy.maxHp = this.maxHp;
+        copy.hp = this.hp;
+        copy.con = this.con;
+        copy.dex = this.dex;
+        copy.intel = this.intel;
+        copy.str = this.str;
+        copy.wis = this.wis;
+        copy.conBonus = this.conBonus;
+        copy.dexBonus = this.dexBonus;
+        copy.intelBonus = this.intelBonus;
+        copy.strBonus = this.strBonus;
+        copy.wisBonus = this.wisBonus;
+        copy.maxPoise = this.maxPoise;
+        copy.currentPoise = this.currentPoise;
+        copy.skillPoint = this.skillPoint;
+        copy.spRegen = this.spRegen;
+        copy.maxSkillPoint = this.maxSkillPoint;
+
+        // Condition & State
+        copy.isAlive = this.isAlive;
+        copy.beingHit = this.beingHit;
+        copy.castSkill = this.castSkill;
+        copy.alreadyAttack = this.alreadyAttack;
+        copy.attackHit = this.attackHit;
+        copy.passiveActivated = this.passiveActivated;
+        copy.stunned = this.stunned;
+        copy.isHalfCast = this.isHalfCast;
+        copy.halfCastBonus = this.halfCastBonus;
+        copy.index = this.index;
+        copy.skillCastSpeed = this.skillCastSpeed;
+        copy.actionTime = this.actionTime;
+        copy.currentState = this.currentState;
+        copy.currentAction = this.currentAction;
+
+        // Strings & Paths
+        copy.name = this.name;
+        copy.textureName = this.textureName;
+        copy.weaponPath = this.weaponPath;
+        copy.passivePath = this.passivePath;
+        copy.armorPaths = this.armorPaths != null ? this.armorPaths.clone() : null;
+        copy.activeSkillPaths = this.activeSkillPaths != null ? this.activeSkillPaths.clone() : null;
+        copy.moveSetPath = this.moveSetPath != null ? this.moveSetPath.clone() : null;
+
+        // Shared Texture & Equipment
+        copy.entityTexture = this.entityTexture;
+        copy.weapon = this.weapon;
+        copy.armor = this.armor != null ? this.armor.clone() : null;
+
+        // Skills & Statuses
+        copy.passive = this.passive;
+        copy.activeSkill = this.activeSkill != null ? new ArrayList<>(this.activeSkill) : new ArrayList<>();
+        copy.moveSet = this.moveSet != null ? new ArrayList<>(this.moveSet) : new ArrayList<>();
+        copy.status = this.status != null ? new HashMap<>(this.status) : new HashMap<>();
+        copy.removeKeySet = this.removeKeySet != null ? new ArrayList<>(this.removeKeySet) : new ArrayList<>();
+
+        // Animation & Position
+        copy.hurtCounter = this.hurtCounter;
+        copy.x = this.x;
+        copy.y = this.y;
+
+        return copy;
     }
 }

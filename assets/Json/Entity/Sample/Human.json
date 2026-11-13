@@ -9,5 +9,5 @@
   "str": 5,
   "skillPoint" : 100,
   "spRegen": 5,
-  "textureName": "Person"
+  "textureName": "Human"
 }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.klapt.entity.Entity;
 import com.klapt.interfacePack.Gacha;
 import com.klapt.main.GameScreen;
+import com.klapt.main.Main;
 import lombok.Setter;
 
 @lombok.Data
@@ -52,14 +53,14 @@ public class Move implements Gacha {
 
     public static Move getWaitingSkill(){
         if(waiting == null){
-            waiting = GameScreen.json.fromJson(Move.class, Gdx.files.internal("Json/Move/Waiting.json"));
+            waiting = Main.json.fromJson(Move.class, Gdx.files.internal("Json/Move/Waiting.json"));
         }
 
         return waiting;
     }
     public static Move getBlockSkill(){
         if(block == null){
-            block = GameScreen.json.fromJson(Move.class, Gdx.files.internal("Json/Move/Block.json"));
+            block = Main.json.fromJson(Move.class, Gdx.files.internal("Json/Move/Block.json"));
         }
 
         return block;

@@ -1,0 +1,35 @@
+[
+  {
+    "race": "Human",
+      "cBegin": 0, "cEnd": 2,
+      "dBegin": 0, "dEnd": 2,
+      "sBegin": 0, "sEnd": 2,
+      "wBegin": 0, "wEnd": 2,
+      "iBegin": 0, "iEnd": 2,
+      "spBegin": 0, "spEnd": 2,
+      "srBegin": 0, "srEnd": 2,
+      "pBegin": 0, "pEnd": 2
+  },
+  {
+    "race": "Elf",
+    "cBegin": 0, "cEnd": 0,
+    "dBegin": 1, "dEnd": 3,
+    "sBegin": 0, "sEnd": 2,
+    "wBegin": 1, "wEnd": 4,
+    "iBegin": 0, "iEnd": 2,
+    "spBegin": 2, "spEnd": 5,
+    "srBegin": 1, "srEnd": 2,
+    "pBegin": 0, "pEnd": 0
+  },
+  {
+    "race": "Dwarf",
+    "cBegin": 1, "cEnd": 4,
+    "dBegin": 1, "dEnd": 2,
+    "sBegin": 1, "sEnd": 3,
+    "wBegin": 0, "wEnd": 1,
+    "iBegin": 0, "iEnd": 0,
+    "spBegin": 1, "spEnd": 4,
+    "srBegin": 1, "srEnd": 2,
+    "pBegin": 1, "pEnd": 3
+  }
+]

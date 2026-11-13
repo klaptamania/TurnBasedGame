@@ -87,7 +87,7 @@ public class Item implements Json.Serializable {
 
             for (String activeSkillPath : activeSkillPath) {
                 if (activeSkillPath == null || activeSkillPath.isEmpty()) continue;
-                activeSkill.add(GameScreen.json.fromJson(Skill.class, Gdx.files.internal(activeSkillPath)));
+                activeSkill.add(Main.json.fromJson(Skill.class, Gdx.files.internal(activeSkillPath)));
             }
         } else {
             this.activeSkillPath = new String[5];
@@ -99,7 +99,7 @@ public class Item implements Json.Serializable {
 
             for (String activeMovePath : activeMovePath) {
                 if (activeMovePath == null || activeMovePath.isEmpty()) continue;
-                moveSet.add(GameScreen.json.fromJson(Skill.class, Gdx.files.internal(activeMovePath)));
+                moveSet.add(Main.json.fromJson(Skill.class, Gdx.files.internal(activeMovePath)));
             }
         } else {
             this.activeMovePath = new String[5];

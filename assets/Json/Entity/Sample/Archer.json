@@ -9,7 +9,7 @@
   "str": 50,
   "skillPoint": 100,
   "spRegen": 55,
-  "textureName": "Person",
+  "textureName": "Human",
   "weaponPath": "Json/Weapon/Light/Bow.json",
   "moveSetPath": [
     "Json/Move/Straight_Punch.json"

@@ -12,7 +12,7 @@ public class DamageText {
     float x,y, vx,vy;
     Color color;
 
-    public enum TypeText {NORMAL, CRIT, HEAL, BLEED, PARALYZE, IGNITED, SEVERED_BLEED, PHYSICAL};
+    public enum TypeText {NORMAL, CRIT, HEAL, BLEED, PARALYZE, IGNITED, SEVERED_BLEED, PHYSICAL}
 
     public DamageText(String text, float x, float y, String hex) {
         this.text = text;

@@ -1,20 +1,13 @@
 package com.klapt.manager;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+public record CombatAction(ActionType type, int index) {
+    public enum ActionType {MOVE_ACTIVATION, SKILL_ACTIVATION, WAITING, NONE}
 
-@AllArgsConstructor
-@Getter
-public class CombatAction {
-    public enum ActionType {MOVE_ACTIVATION, SKILL_ACTIVATION,WAITING,NONE};
-    private final ActionType type;
-    private final int index;
-
-    public CombatAction(ActionType type){
+    public CombatAction(ActionType type) {
         this(type, -1);
     }
 
-    public static CombatAction none(){
+    public static CombatAction none() {
         return new CombatAction(ActionType.NONE);
     }
 }

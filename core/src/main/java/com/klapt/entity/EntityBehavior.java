@@ -53,7 +53,6 @@ public class EntityBehavior {
         float finalReceiverDodgeRate = MathUtils.clamp(rDodgeRate / 100f, 0f, 0.95f);
 
         current.setAlreadyAttack(true);
-        current.setAttackAnimation(true);
 
         //get offset for attacks image
         int offsetA = 0, offsetD = 0;
@@ -225,15 +224,15 @@ public class EntityBehavior {
 
         CombatAction current = entity.getCurrentAction();
 
-        if (current != null && current.getType() == CombatAction.ActionType.SKILL_ACTIVATION) {
-            int skillIndex = current.getIndex();
+        if (current != null && current.type() == CombatAction.ActionType.SKILL_ACTIVATION) {
+            int skillIndex = current.index();
             skill = entity.getAllSkill().get(skillIndex);
-        } else if (current != null && current.getType() == CombatAction.ActionType.MOVE_ACTIVATION) {
-            int skillIndex = current.getIndex();
+        } else if (current != null && current.type() == CombatAction.ActionType.MOVE_ACTIVATION) {
+            int skillIndex = current.index();
             skill = entity.getMoveSet().get(skillIndex);
-        } else if(current != null && current.getType() == CombatAction.ActionType.WAITING && entity.getCurrentAction().getIndex() == -1){
+        } else if(current != null && current.type() == CombatAction.ActionType.WAITING && entity.getCurrentAction().index() == -1){
             skill = Move.getWaitingSkill();
-        } else if(current != null && current.getType() == CombatAction.ActionType.WAITING && entity.getCurrentAction().getIndex() == -2){
+        } else if(current != null && current.type() == CombatAction.ActionType.WAITING && entity.getCurrentAction().index() == -2){
             skill = Move.getBlockSkill();
         }
 

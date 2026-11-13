@@ -21,27 +21,16 @@ import com.klapt.utilityTool.LineDrawer;
 
 public class GameScreen implements Screen {
     public static final int imageTile = 78;
-    public static final Json json = new Json();
-    private final GameplayHolder gHolder = new GameplayHolder();
     protected OrthographicCamera cam;
-    protected Viewport vp;
-    protected SpriteBatch batch;
-    protected CombatManager cm;
-    private boolean active = false, running = false;
+    public static Viewport vp;
+    SpriteBatch batch;
+    private final GameplayHolder gHolder;
 
     public GameScreen(Main main) {
         batch = main.getBatch();
-
-        json.setIgnoreUnknownFields(true);
-
+        gHolder = new GameplayHolder(batch);
         cam = new OrthographicCamera();
         vp = new FitViewport(360, 640, cam);
-        cm = new CombatManager(vp.getWorldWidth(), vp.getWorldHeight());
-        cm.addEntity(true, "Json/Entity/Sample/Wizard.json");
-        cm.addEntity(false, "Json/Entity/Sample/Dummy.json");
-
-        TextDamageRenderer.loadFont(new Color(255, 255, 255, 1));
-        AnimationHolder.loadAllAnimations();
     }
 
     @Override
@@ -59,7 +48,6 @@ public class GameScreen implements Screen {
     public void resize(int width, int height) {
         vp.update(width, height, true);
         gHolder.resize(width, height);
-        cm.resize(width, height);
     }
 
     @Override
@@ -79,7 +67,6 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
-        gHolder.dispose();
     }
 
     //=========================DRAW=================================//
@@ -93,12 +80,11 @@ public class GameScreen implements Screen {
 
         batch.begin();
 
-//        if(active) gHolder.draw(batch, delta);
-        if (active) drawCombat(delta);
+        gHolder.draw(delta);
 
         batch.end();
 
-        if (active) cm.drawStage();
+        gHolder.drawStage();
 
         LineDrawer.render(delta, cam.combined);
     }
@@ -107,52 +93,9 @@ public class GameScreen implements Screen {
 
     private void update(float deltaTime) {
 
-        if (Gdx.input.isKeyJustPressed((Input.Keys.SPACE)) && !running) {
-            active = !active;
-        }
-
-        if (active) {
-            running = true;
-            combatProcessing(deltaTime);
-        }
+        gHolder.update(deltaTime);
     }
 
     //=========================Extra Function==========================//
-
-    private void drawCombat(float delta) {
-        cm.draw(batch, Main.getAm().getTexture("BGTemper"), delta);
-        TextDamageRenderer.textDrawer(batch);
-
-        effectsAnimationDrawer();
-        moveAnimationDrawer();
-    }
-
-    private void effectsAnimationDrawer() {
-        if (EffectRenderer.effectsAnim.isEmpty()) return;
-
-        for (Effect e : EffectRenderer.effectsAnim) {
-            e.draw(batch);
-        }
-    }
-
-    private void moveAnimationDrawer() {
-        if (MoveRendering.effectsAnim.isEmpty()) return;
-
-        for (Effect e : MoveRendering.effectsAnim.values()) {
-            e.draw(batch);
-        }
-    }
-
-    private void combatProcessing(float deltaTime) {
-        cm.update(deltaTime);
-
-        TextDamageRenderer.textProcessor(deltaTime);
-        TextDamageRenderer.garbageTextProcessor();
-
-        EffectRenderer.effectsAnimationProcessor(deltaTime);
-        EffectRenderer.garbageEffectProcessor();
-
-        MoveRendering.garbageMoveProcessor();
-    }
 
 }

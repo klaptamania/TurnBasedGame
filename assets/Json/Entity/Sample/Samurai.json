@@ -9,7 +9,7 @@
   "str": 200,
   "skillPoint": 100,
   "spRegen": 50,
-  "textureName": "Person",
+  "textureName": "Human",
   "weaponPath": "Json/Weapon/Medium/Katana.json",
   "activeSkillPaths": ["Json/Skill/ACTIVE_CounterAttack.json"],
   "moves": [

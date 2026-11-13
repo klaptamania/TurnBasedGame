@@ -102,36 +102,42 @@ public class CombatManager {
         return aliveIndices.get(MathUtils.random(0, aliveIndices.size() - 1));
     }
 
-    public void addEntity(boolean isAlly, String filePath) {
-        Entity currentEntity = EntityFactory.getEntityFromJson(filePath, 1, isAlly);
+    public void addEntity(boolean isAlly, Entity entity){
+        float stageWidth = stage.getViewport().getWorldWidth();
+        float centerX = stageWidth / 2f + (isAlly ? -50f : 50f);
 
-        float divided = width / (2);
-
-        if (isAlly) {
-            divided -= 50f;
-        } else divided += 50f;
-
-        currentEntity.setX(divided - (GameScreen.imageTile / 2f));
-        currentEntity.setY(isAlly ? 250 : 400);
+        entity.setX(centerX - (GameScreen.imageTile / 2f));
+        entity.setY(isAlly ? 250 : 400);
 
         if (isAlly) {
-            player = currentEntity;
+            player = entity;
             player.setName("Player");
-        } else opponent = currentEntity;
+        } else {
+            opponent = entity;
+            if (opponent.getName() == null) opponent.setName("Opponent");
+        }
 
-        System.out.printf("%s have %d HP!\n", currentEntity.getName(), currentEntity.getHp());
+        System.out.printf("%s have %d HP!\n", entity.getName(), entity.getHp());
 
         Actor invisibleButton = new Actor();
-        invisibleButton.setName(currentEntity.getName());
-        invisibleButton.setBounds(currentEntity.getX(), currentEntity.getY(),GameScreen.imageTile,GameScreen.imageTile);
+        invisibleButton.setName(entity.getName());
+        invisibleButton.setBounds(entity.getX(), entity.getY(),GameScreen.imageTile,GameScreen.imageTile);
         invisibleButton.addListener(new ClickListener(){
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                showStatusTable(currentEntity);
-                Gdx.app.log("CLICKED","");
+                showStatusTable(entity);
+                Gdx.app.log("Entity_Click",entity.getName());
             }
         });
         stage.addActor(invisibleButton);
+    }
+
+    public void addEntity(boolean isAlly, String filePath) {
+        Entity currentEntity;
+        if(!filePath.isEmpty()) currentEntity = EntityFactory.getEntityFromJson(filePath, 1, isAlly);
+        else currentEntity = EntityFactory.generate(1);
+
+        addEntity(isAlly, currentEntity);
     }
     private void showStatusTable(Entity entity){
         boolean isPlayer = entity == player;
@@ -379,7 +385,7 @@ public class CombatManager {
                     }else{
                         float fullTime = s.getSkillCastSpeed(second) - second.getActionTime();
                         System.out.printf("[TEST] Time: %f | CurrentTime: %f\n", s.getSkillCastSpeed(second), fullTime);
-                        if (fullTime >= s.getSkillCastNeed(second) && first.getCurrentAction().getType()!= CombatAction.ActionType.WAITING) {
+                        if (fullTime >= s.getSkillCastNeed(second) && first.getCurrentAction().type()!= CombatAction.ActionType.WAITING) {
                             if(fullTime < s.getSkillCastSpeed(second)){
                                 second.setHalfCast(true);
                                 second.setHalfCastBonus(fullTime);
@@ -444,20 +450,20 @@ public class CombatManager {
 
     private void moveProcessing(Entity entity) {
         CombatAction action = entity.getCurrentAction();
-        switch (action.getType()) {
+        switch (action.type()) {
             case CombatAction.ActionType.MOVE_ACTIVATION:
-                if (action.getIndex() < 0) return;
-                MoveManager.moveActivation(entity, entity == player ? opponent : player, action.getIndex(), entity == player);
+                if (action.index() < 0) return;
+                MoveManager.moveActivation(entity, entity == player ? opponent : player, action.index(), entity == player);
                 break;
             case CombatAction.ActionType.SKILL_ACTIVATION:
                 Gdx.app.log("SKILL", EntityBehavior.getSkillFromMove(entity).getName());
-                if (action.getIndex() < 0) return;
-                MoveManager.skillActivation(entity, entity == player ? opponent : player, action.getIndex(), entity == player);
+                if (action.index() < 0) return;
+                MoveManager.skillActivation(entity, entity == player ? opponent : player, action.index(), entity == player);
                 break;
             case CombatAction.ActionType.WAITING:
-                if(action.getIndex() == -1){
+                if(action.index() == -1){
                     break;
-                }else if(action.getIndex() == -2){
+                }else if(action.index() == -2){
                     entity.addStatusCondition("Blocking", Move.getBlockSkill().getCooldown());
                 }
                 break;

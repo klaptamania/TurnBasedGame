@@ -46,9 +46,6 @@ public class EntityRenderer {
 
             if(batch.getColor() != Color.WHITE) batch.setColor(Color.WHITE);
 
-            if(entity.isAttackAnimation()){
-                entity.setStateCounter(entity.getStateCounter() + deltaTime);
-            }
 
             drawHealthBar(batch, entity);
         }
@@ -69,13 +66,4 @@ public class EntityRenderer {
 
     public static void dodgeAnimation(Entity entity) { EffectRenderer.effectsAnim.add(new Effect(entity.getX() , entity.getY(), "DODGE"));}
 
-    public static void drawBasicAttack(SpriteBatch batch, Entity entity){
-        TextureRegion currentFrame = entity.getBasicAttack().getKeyFrame(entity.getStateCounter());
-        batch.draw(currentFrame, entity.getX(), entity.getY(), GameScreen.imageTile - 20 ,GameScreen.imageTile - 20);
-
-        if(entity.getStateCounter() >= 0.775f) {
-            entity.setStateCounter(0);
-            entity.setAttackAnimation(false);
-        }
-    }
 }

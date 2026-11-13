@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Node {
-    public enum NodeState { SUCCESS, RUNNING, FAILED};
+    public enum NodeState { SUCCESS, RUNNING, FAILED}
 
     protected NodeState state;
     protected List<Node> children = new ArrayList<>();

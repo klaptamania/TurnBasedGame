@@ -16,7 +16,7 @@ public class EntityTexture {
 
         if(!weaponName.isEmpty()) weapon = Main.getAm().getTexture(weaponName);
 
-        System.arraycopy(items, 0, armor, 0, 5);
+        if(items != null) System.arraycopy(items, 0, armor, 0, 5);
     }
 
 }
