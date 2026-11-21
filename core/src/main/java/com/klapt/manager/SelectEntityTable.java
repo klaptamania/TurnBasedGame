@@ -1,18 +1,13 @@
 package com.klapt.manager;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityTexture;
 import com.klapt.equipment.Item;
-import com.klapt.main.GameScreen;
-import com.klapt.main.Main;
 
 import java.util.List;
 

@@ -3,7 +3,6 @@ package com.klapt.movement;
 import com.badlogic.gdx.Gdx;
 import com.klapt.entity.Entity;
 import com.klapt.interfacePack.Gacha;
-import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 import lombok.Setter;
 

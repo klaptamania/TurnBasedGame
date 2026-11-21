@@ -4,20 +4,27 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Json;
+import com.klapt.main.screen.GameScreen;
+import com.klapt.main.screen.PrologueScreen;
 import com.klapt.rendering.TextDamageRenderer;
-import com.klapt.utilityTool.AnimationHolder;
-import com.klapt.utilityTool.AssetManager;
-import com.klapt.utilityTool.LineDrawer;
-import com.klapt.utilityTool.Pattern;
+import com.klapt.utilityTool.*;
 import lombok.Getter;
 
 @Getter
 public class Main extends Game {
-    private SpriteBatch batch;
+    @Getter
+    private static SpriteBatch batch;
     @Getter
     private static AssetManager am;
     public static final Json json = new Json();
+    @Getter
+    private static String lang;
+    LaunchConfig cfg;
 
+    public Main(LaunchConfig cfg){
+        this.cfg = cfg;
+        lang = cfg.lang;
+    }
 
     @Override
     public void create() {
@@ -27,7 +34,9 @@ public class Main extends Game {
         AnimationHolder.loadAllAnimations();
         TextDamageRenderer.loadFont(new Color(255, 255, 255, 1));
         json.setIgnoreUnknownFields(true);
-        setScreen(new GameScreen(this));
+
+        setScreen(new PrologueScreen(this));
+
         Pattern.loadAll();
     }
 
@@ -41,6 +50,7 @@ public class Main extends Game {
         batch.dispose();
         am.dispose();
         LineDrawer.dispose();
+        Particle.clearAll();
     }
 
 }

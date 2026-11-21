@@ -5,9 +5,10 @@ import com.badlogic.gdx.math.MathUtils;
 import com.klapt.entity.Enemy;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityTexture;
-import com.klapt.main.GameScreen;
+import com.klapt.entity.Player;
 import com.klapt.main.Main;
 import com.klapt.utilityTool.Pattern;
+import com.klapt.utilityTool.UtilityTools;
 
 public class EntityFactory {
     public static Entity getEntityFromJson(String filePath, int index, boolean isAlly){
@@ -41,6 +42,16 @@ public class EntityFactory {
             race = pattern.getRace();
         }
 
-        return new Entity.EntityBuilder().texture(new EntityTexture(race, "", null)).maxHp(hp).con(con).dex(dex).str(str).wis(wis).intel(intel).maxPoise(poise).skillPoint(skillPoint).spRegen(spRegen).build();
+        String name = UtilityTools.getRandomStringFromJson("Text/FirstName.txt");
+        boolean isNoble = false;
+        if(MathUtils.randomBoolean(0.4f)){
+            name += " " + UtilityTools.getRandomStringFromJson("Text/LastName.txt");
+            isNoble = true;
+        }
+
+        String townName = UtilityTools.getRandomStringFromJson("Text/Town.txt");
+
+        return new Player.PlayerBuilder().texture(new EntityTexture(race, "", null)).town(townName).noble(isNoble).name(name).maxHp(hp).con(con).dex(dex).str(str).wis(wis).intel(intel).maxPoise(poise).skillPoint(skillPoint).spRegen(spRegen).build();
     }
+
 }

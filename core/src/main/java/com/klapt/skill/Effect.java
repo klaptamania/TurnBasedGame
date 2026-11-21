@@ -4,9 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.klapt.main.GameScreen;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.utilityTool.AnimationHolder;
-import com.klapt.utilityTool.DamageText;
 import lombok.Getter;
 
 public class Effect {

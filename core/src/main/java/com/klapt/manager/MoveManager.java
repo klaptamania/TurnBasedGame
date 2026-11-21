@@ -6,7 +6,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityBehavior;
 import com.klapt.equipment.EquipmentBehaviour;
-import com.klapt.main.GameScreen;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
 import com.klapt.skill.Effect;

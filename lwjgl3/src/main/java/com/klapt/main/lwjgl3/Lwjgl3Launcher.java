@@ -2,7 +2,14 @@ package com.klapt.main.lwjgl3;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import com.badlogic.gdx.utils.Json;
+import com.badlogic.gdx.utils.JsonWriter;
+import com.klapt.main.LaunchConfig;
 import com.klapt.main.Main;
+
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
@@ -12,21 +19,55 @@ public class Lwjgl3Launcher {
     }
 
     private static Lwjgl3Application createApplication() {
-        return new Lwjgl3Application(new Main(), getDefaultConfiguration());
+        LaunchConfig cfg = loadOrCreateConfig();
+
+        Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
+        configuration.setTitle(cfg.title);
+        configuration.useVsync(cfg.vsync);
+        configuration.setForegroundFPS(cfg.fps);
+
+        if (cfg.fullscreen) {
+            configuration.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
+        } else {
+            configuration.setWindowedMode(cfg.width, cfg.height);
+        }
+        return new Lwjgl3Application(new Main(cfg), configuration);
+    }
+    private static LaunchConfig loadOrCreateConfig() {
+        File file = new File("config.json");
+        Json json = new Json();
+        json.setOutputType(JsonWriter.OutputType.json);
+
+        if (!file.exists()) {
+            LaunchConfig defaultCfg = new LaunchConfig();
+            try (FileWriter writer = new FileWriter(file)) {
+                writer.write(json.prettyPrint(defaultCfg));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return defaultCfg;
+        }
+
+        try (FileReader reader = new FileReader(file)) {
+            return json.fromJson(LaunchConfig.class, reader);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new LaunchConfig();
+        }
     }
 
     private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
         Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
         configuration.setTitle("Dicve");
         //// Vsync limits the frames per second to what your hardware can display, and helps eliminate
-        //// screen tearing. This setting doesn't always work on Linux, so the line after is a safeguard.
+        //// gameplayStuff tearing. This setting doesn't always work on Linux, so the line after is a safeguard.
         configuration.useVsync(true);
         //// Limits FPS to the refresh rate of the currently active monitor, plus 1 to try to match fractional
         //// refresh rates. The Vsync setting above should limit the actual FPS to match the monitor.
         configuration.setForegroundFPS(Lwjgl3ApplicationConfiguration.getDisplayMode().refreshRate + 1);
         //// If you remove the above line and set Vsync to false, you can get unlimited FPS, which can be
         //// useful for testing performance, but can also be very stressful to some hardware.
-        //// You may also need to configure GPU drivers to fully disable Vsync; this can cause screen tearing.
+        //// You may also need to configure GPU drivers to fully disable Vsync; this can cause gameplayStuff tearing.
 
         configuration.setWindowedMode(720, 1280);
         //// You can change these files; they are in lwjgl3/src/main/resources/ .

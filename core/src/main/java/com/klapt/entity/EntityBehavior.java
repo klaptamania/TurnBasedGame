@@ -4,7 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.klapt.equipment.EquipmentBehaviour;
-import com.klapt.main.GameScreen;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.manager.CombatAction;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;

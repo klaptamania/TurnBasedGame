@@ -9,8 +9,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.klapt.entity.Entity;
-import com.klapt.entity.EntityBehavior;
-import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 
 public class MoveSetTable extends Table {

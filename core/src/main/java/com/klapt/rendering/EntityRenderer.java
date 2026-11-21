@@ -1,14 +1,12 @@
 package com.klapt.rendering;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityTexture;
 import com.klapt.equipment.Item;
-import com.klapt.main.GameScreen;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.main.Main;
 import com.klapt.skill.Effect;
 

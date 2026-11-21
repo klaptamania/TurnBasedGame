@@ -1,22 +1,14 @@
-package com.klapt.main;
+package com.klapt.main.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.klapt.gameplayStuff.GameplayHolder;
-import com.klapt.manager.CombatManager;
-import com.klapt.rendering.EffectRenderer;
-import com.klapt.rendering.MoveRendering;
-import com.klapt.rendering.TextDamageRenderer;
-import com.klapt.skill.Effect;
-import com.klapt.utilityTool.AnimationHolder;
+import com.klapt.main.Main;
 import com.klapt.utilityTool.LineDrawer;
 
 public class GameScreen implements Screen {
@@ -27,7 +19,7 @@ public class GameScreen implements Screen {
     private final GameplayHolder gHolder;
 
     public GameScreen(Main main) {
-        batch = main.getBatch();
+        batch = Main.getBatch();
         gHolder = new GameplayHolder(batch);
         cam = new OrthographicCamera();
         vp = new FitViewport(360, 640, cam);

@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonValue;
-import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 import com.klapt.skill.Skill;
 import lombok.Getter;

@@ -2,6 +2,9 @@ package com.klapt.utilityTool;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import lombok.Getter;
 
@@ -11,9 +14,30 @@ public class AssetManager {
     HashMap<String, Texture> textures = new HashMap<>();
     @Getter
     Skin skin = new Skin(Gdx.files.internal("uiskin.json"));
+    String VIETNAMESE_CHARS = FreeTypeFontGenerator.DEFAULT_CHARS
+        + "“”‘’—–…•«»°×÷©™"
+        + "aáàảãạăắằẳẵặâấầẩẫậeéèẻẽẹêếềểễệiíìỉĩịoóòỏõọôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹỵđ"
+        + "AÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬEÉÈẺẼẸÊẾỀỂỄỆIÍÌỈĨỊOÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢUÚÙỦŨỤƯỨỪỬỮỰYÝỲỶỸỴĐ";
+    FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("Font/VT323-Regular.ttf"));
+    FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
 
     private AssetManager(){
         getAllTexture();
+
+        loadFont();
+    }
+
+    private void loadFont() {
+        parameter.size = 40;
+        parameter.characters = VIETNAMESE_CHARS;
+        parameter.minFilter = Texture.TextureFilter.Linear;
+        parameter.magFilter = Texture.TextureFilter.Linear;
+
+        BitmapFont vnFont = generator.generateFont(parameter);
+        vnFont.getData().setScale(0.45f);
+        vnFont.setUseIntegerPositions(false);
+        generator.dispose();
+        skin.get(Label.LabelStyle.class).font = vnFont;
     }
 
     private void getAllTexture() {
@@ -22,6 +46,7 @@ public class AssetManager {
         textures.put("Elf", new Texture(Gdx.files.internal("Entity/elf.png")));
         textures.put("Dwarf", new Texture(Gdx.files.internal("Entity/dwarf.png")));
         textures.put("BGTemper", new Texture(Gdx.files.internal("Background/psor.png")));
+        textures.put("[BG]Edgarth", new Texture(Gdx.files.internal("Background/Edgarth.png")));
         textures.put("Bone", new Texture(Gdx.files.internal("Entity/bone.png")));
 
         //Item
@@ -103,6 +128,15 @@ public class AssetManager {
         textures.put("[Button]Generate", new Texture(Gdx.files.internal("Image/UI/Button/GenerateButton.png")));
         textures.put("[Button]Confirm", new Texture(Gdx.files.internal("Image/UI/Button/ConfirmButton.png")));
         textures.put("[Button]Reroll", new Texture(Gdx.files.internal("Image/UI/Button/RerollButton.png")));
+        textures.put("[Button]TrainButton", new Texture(Gdx.files.internal("Image/UI/Button/trainButton.png")));
+
+        //Dialogue
+        textures.put("[Prologue]First", new Texture(Gdx.files.internal("Image/Dialogue/godEx.png")));
+        textures.put("[Prologue]Second", new Texture(Gdx.files.internal("Image/Dialogue/godPlei.png")));
+        textures.put("[Prologue]Third", new Texture(Gdx.files.internal("Image/Dialogue/godWant.png")));
+
+        //Particle
+        textures.put("[Particle]Text", new Texture(Gdx.files.internal("Image/Particle/TextParticle.png")));
     }
 
     public Texture getTexture(String name){

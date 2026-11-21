@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.equipment.Item;
 import com.klapt.interfacePack.Gacha;
-import com.klapt.main.GameScreen;
 import com.klapt.main.Main;
 import com.klapt.manager.CombatAction;
 import com.klapt.movement.Move;
@@ -362,6 +361,7 @@ public class Entity implements Gacha {
         int maxHp;
         int con, dex, intel, str, wis;
         int maxPoise = 0;
+        String name;
 
         EntityTexture texture;
 
@@ -410,6 +410,10 @@ public class Entity implements Gacha {
             this.texture = texture;
             return this;
         }
+        public EntityBuilder name(String name){
+            this.name = name;
+            return this;
+        }
         public Entity build() {
             return new Entity(this);
         }
@@ -428,6 +432,7 @@ public class Entity implements Gacha {
         this.maxPoise = builder.maxPoise;
         this.currentPoise = maxPoise;
         this.entityTexture = builder.texture;
+        this.name = builder.name;
 
         load();
     }

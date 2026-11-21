@@ -18,12 +18,13 @@ import com.klapt.entity.Enemy;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityBehavior;
 import com.klapt.factory.EntityFactory;
-import com.klapt.main.GameScreen;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.main.Main;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
 import com.klapt.rendering.EntityRenderer;
 import com.klapt.rendering.MoveRendering;
+import com.klapt.rendering.TextDamageRenderer;
 import com.klapt.skill.Effect;
 import com.klapt.skill.MoveEffect;
 import com.klapt.skill.Skill;
@@ -653,6 +654,41 @@ public class CombatManager {
             MoveRendering.moveAnimationProcessor("O", deltaTime);
         }
 
+    }
+
+    public void drawCombat(float delta, SpriteBatch batch) {
+        draw(batch, Main.getAm().getTexture("BGTemper"), delta);
+        TextDamageRenderer.textDrawer(batch);
+
+        effectsAnimationDrawer(batch);
+        moveAnimationDrawer(batch);
+    }
+
+    private void effectsAnimationDrawer(SpriteBatch batch) {
+        if (EffectRenderer.effectsAnim.isEmpty()) return;
+
+        for (Effect e : EffectRenderer.effectsAnim) {
+            e.draw(batch);
+        }
+    }
+
+    private void moveAnimationDrawer(SpriteBatch batch) {
+        if (MoveRendering.effectsAnim.isEmpty()) return;
+
+        for (Effect e : MoveRendering.effectsAnim.values()) {
+            e.draw(batch);
+        }
+    }
+    public void combatProcessing(float deltaTime) {
+        update(deltaTime);
+
+        TextDamageRenderer.textProcessor(deltaTime);
+        TextDamageRenderer.garbageTextProcessor();
+
+        EffectRenderer.effectsAnimationProcessor(deltaTime);
+        EffectRenderer.garbageEffectProcessor();
+
+        MoveRendering.garbageMoveProcessor();
     }
 
     public enum CombatState {
