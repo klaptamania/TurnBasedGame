@@ -140,6 +140,10 @@ public class Entity implements Gacha {
         return status.containsKey(name);
     }
 
+    public void clearStatus() { status.clear();}
+
+    public void resetActionTime() {actionTime = 0;}
+
     public void addStatusCondition(String name, float duration) {
         status.put(name, duration);
     }

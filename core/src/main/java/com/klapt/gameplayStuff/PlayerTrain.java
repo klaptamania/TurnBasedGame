@@ -14,6 +14,7 @@ import com.klapt.entity.Entity;
 import com.klapt.entity.EntityBehavior;
 import com.klapt.factory.EntityFactory;
 import com.klapt.main.Main;
+import com.klapt.manager.MoveManager;
 import com.klapt.model.TrainingStuff;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.Pattern;
@@ -224,10 +225,13 @@ public class PlayerTrain{
     private void explore(){
         Entity enemy = EntityFactory.generate("Json/Entity/Pattern/Monster/Harth.json");
         if(!trainee.containSkill("Nuclear Magic")){
-            System.out.println("Mre");
             trainee.addSkill("ACTIVE_Nuclear_Magic");
-            System.out.println("Mre");
         }
+
+        MoveManager.onCDSkill(trainee, 100);
+        trainee.clearStatus();
+        trainee.resetActionTime();
+
         gh.startCombat(enemy);
 
         adventureTable.setVisible(false);
@@ -235,7 +239,6 @@ public class PlayerTrain{
         visible = false;
         for(Skill s : trainee.getActiveSkill()){
             System.out.println(s.getName());
-
         }
     }
 
