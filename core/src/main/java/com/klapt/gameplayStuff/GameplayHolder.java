@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.klapt.entity.Entity;
 import com.klapt.main.Main;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.manager.CombatManager;
 import com.klapt.utilityTool.Particle;
 import lombok.Getter;
@@ -18,11 +19,14 @@ public class GameplayHolder {
     PlayerTrain pt;
     SpriteBatch batch;
 
+    boolean stageDraw = true;
     protected boolean isPicked = false;
 
+    float[] timer = new float[5];
+
     public GameplayHolder(SpriteBatch batch){
-        stage = new Stage(new FitViewport(360, 640));
         this.batch = batch;
+        stage = new Stage(new FitViewport(360, 640), batch);
 
         stage.addActor(new CharacterChoosing(null));
 
@@ -32,15 +36,28 @@ public class GameplayHolder {
     //===============RENDER=====================//
 
     public void update(float deltaTime){
-        if(!isPicked || cm == null){
+        if(!isPicked){
             if(trainee == null){
                 characterGenerating();
             }else{
                 confirmCharacter(deltaTime);
             }
             stage.act(deltaTime);
-        }else{
+        }else if(stageDraw){
+            stage.act(deltaTime);
+        }else if (cm != null){
+            cm.combatProcessing(deltaTime);
+            if(cm.isDone()){
+                timer[0] += deltaTime;
 
+                if(timer[0] >= 2f){
+                    timer[0] = 0;
+                    cm = null;
+                    stageDraw = true;
+                    pt.visible = true;
+                    Gdx.input.setInputProcessor(stage);
+                }
+            }
         }
 
         Particle.updateAll();
@@ -49,19 +66,24 @@ public class GameplayHolder {
     //===================DRAW====================//
 
     public void draw(float deltaTime){
-        if(trainee != null){
-//            this.batch.draw(trainee.getTexture().getTexture(), 300, 300);
-            if(cm != null) cm.drawCombat(deltaTime, Main.getBatch());
+        if (pt != null && stageDraw) {
+            stage.getViewport().apply();
+            batch.setProjectionMatrix(stage.getCamera().combined);
+            pt.draw(stage.getViewport().getWorldWidth(), stage.getViewport().getWorldHeight());
         }
 
-        if(pt != null) pt.draw(stage.getViewport().getWorldWidth(), stage.getViewport().getWorldHeight());
+        if (trainee != null && cm != null) {
+            cm.drawCombat(deltaTime, batch);
+        }
 
         Particle.drawAll();
     }
 
     public void drawStage(){
-        stage.draw();
         if(cm != null) cm.drawStage();
+
+        if(!stageDraw) return;
+        stage.draw();
     }
 
     //===============OTHER FUNCTION==================//
@@ -71,6 +93,12 @@ public class GameplayHolder {
         if(cm != null) cm.resize(width, height);
     }
 
+    protected void startCombat(Entity enemy){
+        cm = new CombatManager(GameScreen.vp.getWorldWidth(), GameScreen.vp.getWorldHeight());
+        cm.addEntity(false, enemy);
+        cm.addEntity(true, trainee.clone());
+        stageDraw = false;
+    }
 
     private void characterGenerating()
     {
@@ -86,28 +114,21 @@ public class GameplayHolder {
     }
 
     private void confirmCharacter(float deltaTime){
-        if(isPicked){
-//            cm = new CombatManager(GameScreen.vp.getWorldWidth(), GameScreen.vp.getWorldHeight());
-//            cm.addEntity(false, "Json/Entity/Sample/Archer.json");
-//            cm.addEntity(true, trainee.clone());
+        CharacterChoosing confirm = stage.getRoot().findActor("InformationTable");
 
-            if(pt == null) pt = new PlayerTrain(trainee, stage);
-        }else{
-            CharacterChoosing confirm = stage.getRoot().findActor("InformationTable");
-
-            if(confirm == null) {
-                stage.addActor(new CharacterChoosing(trainee));
-            }else{
-                if(confirm.isConfirm()){
-                    if(confirm.confirmDone){
-                        isPicked = true;
-                        stage.clear();
-                    }else{
-                        confirm.confirmUpdate(deltaTime, trainee);
-                    }
-                }else if(confirm.isReroll()){
-                    trainee = confirm.getEntity();
+        if (confirm == null) {
+            stage.addActor(new CharacterChoosing(trainee));
+        } else {
+            if (confirm.isConfirm()) {
+                if (confirm.confirmDone) {
+                    isPicked = true;
+                    stage.clear();
+                    pt = new PlayerTrain(trainee, this);
+                } else {
+                    confirm.confirmUpdate(deltaTime, trainee);
                 }
+            } else if (confirm.isReroll()) {
+                trainee = confirm.getEntity();
             }
         }
     }

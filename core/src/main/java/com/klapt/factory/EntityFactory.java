@@ -10,13 +10,24 @@ import com.klapt.main.Main;
 import com.klapt.utilityTool.Pattern;
 import com.klapt.utilityTool.UtilityTools;
 
+import java.util.Collections;
+import java.util.List;
+
 public class EntityFactory {
     public static Entity getEntityFromJson(String filePath, int index, boolean isAlly){
         Entity entity = isAlly ? Main.json.fromJson(Entity.class, Gdx.files.internal(filePath)) : Main.json.fromJson(Enemy.class, Gdx.files.internal(filePath));
         entity.jsonLoad(index);
         return entity;
     }
-    public static Entity generate(int index){
+
+    public static Entity generate(String filePath){
+        String[] strList = Main.json.fromJson(Pattern.EntityPattern.class, Gdx.files.internal(filePath)).getStr();
+        List<Entity> list = Pattern.EntityPattern.getObject(strList);
+
+        return list.get(MathUtils.random(0, list.size() - 1));
+    }
+
+    public static Entity generate(){
         int hp = 100;
 
         int con = MathUtils.random(1, 5);

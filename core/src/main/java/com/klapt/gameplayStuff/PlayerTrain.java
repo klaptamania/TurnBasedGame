@@ -11,27 +11,41 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.klapt.entity.Entity;
+import com.klapt.entity.EntityBehavior;
+import com.klapt.factory.EntityFactory;
 import com.klapt.main.Main;
 import com.klapt.model.TrainingStuff;
+import com.klapt.skill.Skill;
 import com.klapt.utilityTool.Pattern;
+import lombok.Setter;
 
 public class PlayerTrain{
     Entity trainee;
-    Button[] trainButton = new Button[4];
+    GameplayHolder gh;
+    Button[] actionButton = new Button[4];
     Stage stage;
-    Table actionTable, trainingTable;
+    Table actionTable, trainingTable, shopTable, adventureTable;
 
+    //Stats Training
     TrainingStuff[] stuffs = new TrainingStuff[5];
     Button[] lesson = new Button[5];
     Texture[] bgTexture = new Texture[2];
     int textureIndex = 0;
 
+    //Shop
+
+    //Adventure
+    Button[] adventureButton = new Button[3];
+
     //Gameplay process
     int process = 100;
+    @Setter
+    boolean visible = true;
 
-    public PlayerTrain(Entity trainee, Stage stage){
+    public PlayerTrain(Entity trainee, GameplayHolder gh){
         this.trainee = trainee;
-        this.stage = stage;
+        this.gh = gh;
+        this.stage = gh.getStage();
 
         bgTexture[0] = Main.getAm().getTexture("[BG]Edgarth");
         bgTexture[1] = Main.getAm().getTexture("[UI]Training");
@@ -39,6 +53,35 @@ public class PlayerTrain{
         createTrainingStuff();
         createLessonTable();
         createTrainTable();
+        createShopTable();
+        createAdventureTable();
+    }
+
+    private void createAdventureTable(){
+        adventureTable = new Table();
+        adventureTable.setVisible(false);
+        adventureTable.setFillParent(true);
+        adventureTable.setName("AdventureTable");
+        adventureTable.setTouchable(Touchable.childrenOnly);
+        adventureTable.center().top().padTop(65);
+
+        adventureButton[0] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
+        adventureButton[0].setName("Explore");
+        adventureButton[0].addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                explore();
+            }
+        });
+
+
+
+        adventureTable.add(adventureButton[0]);
+        stage.addActor(adventureTable);
+    }
+
+    private void createShopTable() {
+        shopTable = new Table();
     }
 
     private void createTrainingStuff() {
@@ -93,29 +136,36 @@ public class PlayerTrain{
         actionTable.setTouchable(Touchable.childrenOnly);
         actionTable.defaults().pad(5f).padLeft(20f).padRight(20);
 
-        trainButton[0] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
-        trainButton[0].setName("TrainButton");
+        actionButton[0] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
+        actionButton[0].setName("TrainButton");
 
-        trainButton[0].addListener(new ClickListener(){
+        actionButton[0].addListener(new ClickListener(){
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                turnDown();
-                textureIndex++;
+                textureIndex = 1;
+                turnDown(0);
             }
         });
 
-        trainButton[1] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
-        trainButton[1].setName("TrainButton");
-        trainButton[2] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
-        trainButton[2].setName("TrainButton");
-        trainButton[3] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
-        trainButton[3].setName("TrainButton");
+        actionButton[1] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
+        actionButton[1].setName("ExploreButton");
+        actionButton[1].addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                textureIndex = 1;
+                turnDown(1);
+            }
+        });
+        actionButton[2] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
+        actionButton[2].setName("TrainButton");
+        actionButton[3] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
+        actionButton[3].setName("TrainButton");
 
         actionTable.center().bottom().padBottom(10);
-        actionTable.add(trainButton[0]);
-        actionTable.add(trainButton[1]).row();
-        actionTable.add(trainButton[2]);
-        actionTable.add(trainButton[3]);
+        actionTable.add(actionButton[0]);
+        actionTable.add(actionButton[1]).row();
+        actionTable.add(actionButton[2]);
+        actionTable.add(actionButton[3]);
 
         stage.addActor(actionTable);
     }
@@ -142,23 +192,54 @@ public class PlayerTrain{
         }
         System.out.printf("%d %d %d %d %d\n", trainee.getCon(), trainee.getDex(), trainee.getWis(), trainee.getStr(), trainee.getIntel());
         process -= stuff.getDecrease();
-        setVisible(true);
+        trainingTable.setVisible(false);
     }
 
-    private void turnDown(){
-        setVisible(false);
-    }
+    private void turnDown(int type){
+        switch(type){
+            case 0:
+                if(trainingTable == null) break;
+                if(!trainingTable.isVisible()){
+                    trainingTable.setVisible(true);
 
-    private void setVisible(boolean visible) {
-        if (actionTable != null) {
-            actionTable.setVisible(visible);
+                    adventureTable.setVisible(false);
+                }else{
+                    trainingTable.setVisible(false);
+                    textureIndex = 0;
+                }
+                break;
+            case 1:
+                if(adventureTable == null) break;
+                if(!adventureTable.isVisible()){
+                    adventureTable.setVisible(true);
+
+                    trainingTable.setVisible(false);
+                }else{
+                    adventureTable.setVisible(false);
+                    textureIndex = 0;
+                }
         }
-        if(trainingTable != null){
-            trainingTable.setVisible(!visible);
+    }
+
+    private void explore(){
+        Entity enemy = EntityFactory.generate("Json/Entity/Pattern/Monster/Harth.json");
+        if(!trainee.containSkill("Nuclear Magic")){
+            System.out.println("Mre");
+            trainee.addSkill("ACTIVE_Nuclear_Magic");
+            System.out.println("Mre");
+        }
+        gh.startCombat(enemy);
+
+        adventureTable.setVisible(false);
+        textureIndex = 0;
+        visible = false;
+        for(Skill s : trainee.getActiveSkill()){
+            System.out.println(s.getName());
+
         }
     }
 
     public void draw(float width, float height) {
-        Main.getBatch().draw(bgTexture[textureIndex], 0, 0, width, height);
+        if(visible) Main.getBatch().draw(bgTexture[textureIndex], 0, 0, width, height);
     }
 }

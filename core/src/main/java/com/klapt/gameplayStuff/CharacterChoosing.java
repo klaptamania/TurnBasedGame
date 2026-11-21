@@ -298,6 +298,6 @@ public class CharacterChoosing extends Table {
     }
 
     private void create(){
-        this.trainee = EntityFactory.generate(0);
+        this.trainee = EntityFactory.generate();
     }
 }

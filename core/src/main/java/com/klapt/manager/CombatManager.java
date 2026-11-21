@@ -29,6 +29,7 @@ import com.klapt.skill.Effect;
 import com.klapt.skill.MoveEffect;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.QuickGacha;
+import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +51,9 @@ public class CombatManager {
     Table actionTimeTable;
     Label pTimeLabel, oTimeLabel;
     Label pStateLabel, oStateLabel;
+
+    @Getter
+    boolean isDone = false;
 
     public CombatManager(float width, float height) {
         this.width = width;
@@ -136,7 +140,7 @@ public class CombatManager {
     public void addEntity(boolean isAlly, String filePath) {
         Entity currentEntity;
         if(!filePath.isEmpty()) currentEntity = EntityFactory.getEntityFromJson(filePath, 1, isAlly);
-        else currentEntity = EntityFactory.generate(1);
+        else currentEntity = EntityFactory.generate();
 
         addEntity(isAlly, currentEntity);
     }
@@ -643,6 +647,7 @@ public class CombatManager {
                         opponent.callOfDeath();
                         System.out.println(opponent.getName() + " fainted.");
                     }
+                    isDone = true;
                 }
                 break;
         }

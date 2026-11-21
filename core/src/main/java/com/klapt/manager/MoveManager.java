@@ -155,6 +155,9 @@ public class MoveManager {
         s.setUsed(true);
 
         switch (s.getName()) {
+            case "Nuclear Magic":
+                EntityBehavior.reduceHP(target, user, 2000, DamageText.TypeText.CRIT);
+                break;
             case "Fireball":
                 Gdx.app.log("SKILL", String.format("SkillPoint: %d | Cost: %d", user.getSkillPoint(), s.getCost()));
                 if (user.getSkillPoint() >= s.getCost()) {

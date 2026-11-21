@@ -39,7 +39,6 @@ public class Item implements Json.Serializable {
     List<Skill> activeSkill = new ArrayList<>();
     List<Skill> moveSet = new ArrayList<>();
 
-
     @Override
     public void write(Json json) {
         json.writeValue("name", name);

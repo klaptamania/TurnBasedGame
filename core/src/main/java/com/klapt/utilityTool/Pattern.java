@@ -7,6 +7,8 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.klapt.entity.Entity;
+import com.klapt.factory.EntityFactory;
 import com.klapt.main.Main;
 import com.klapt.model.TrainingStuff;
 import lombok.Getter;
@@ -85,6 +87,24 @@ public class Pattern {
             }
 
             return stf;
+        }
+    }
+
+    public static class EntityPattern{
+        @Getter
+        String[] str;
+
+        public EntityPattern() {}
+
+        public static List<Entity> getObject(String[] strs){
+            List<Entity> list = new ArrayList<>();
+
+            for(String str : strs){
+                Entity e = EntityFactory.getEntityFromJson(str, 0, false);
+                list.add(e);
+            }
+
+            return list;
         }
     }
 }

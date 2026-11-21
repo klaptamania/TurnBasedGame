@@ -1,8 +1,13 @@
 {
   "name": "Nuclear Magic",
-  "duration": 3,
-  "chance": 75,
-  "damage": 500,
+  "duration": 7.4,
+  "chance": 100,
+  "damage": 20,
   "cooldown": 3,
-  "cost": 50
+  "skillCastSpeed": 0,
+  "skillCastNeed": 0,
+  "skillRecoverTime": 0.37,
+  "poiseBreak": 8,
+  "cost": 15,
+  "type": "Skill"
 }
