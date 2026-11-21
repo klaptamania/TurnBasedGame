@@ -1,8 +1,14 @@
 package com.klapt.utilityTool;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.klapt.main.Main;
+import com.klapt.model.TrainingStuff;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -10,7 +16,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Pattern {
-
     static List<Pattern> patterns;
     @Getter
     String race;
@@ -50,5 +55,36 @@ public class Pattern {
             case "poise" -> MathUtils.random(pBegin, pEnd);
             default -> 0;
         };
+    }
+
+    public static class TrainingStuff{
+        @Getter
+        String[] stuffs;
+
+        public TrainingStuff(){}
+
+        public static com.klapt.model.TrainingStuff[] getStuff(String[] stuffs){
+            com.klapt.model.TrainingStuff[] stf = new com.klapt.model.TrainingStuff[5];
+
+            for(int i = 0; i < stuffs.length; i++){
+                String path = "Json/TrainingStuff/";
+
+                path += switch (stuffs[i]){
+                    case "CON" -> "Constitution";
+                    case "DEX" -> "Dexterity";
+                    case "INT" -> "Intelligent";
+                    case "STR" -> "Strength";
+                    case "WIS" -> "Wisdom";
+                    default -> "NONE";
+                };
+                path += ".json";
+
+                if(path.contentEquals("Json/TrainingStuff/NONE.json")) continue;
+
+                stf[i] = Main.json.fromJson(com.klapt.model.TrainingStuff.class, Gdx.files.internal(path));
+            }
+
+            return stf;
+        }
     }
 }

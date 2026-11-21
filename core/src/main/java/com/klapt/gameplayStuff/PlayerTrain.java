@@ -6,24 +6,25 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.klapt.entity.Entity;
 import com.klapt.main.Main;
 import com.klapt.model.TrainingStuff;
+import com.klapt.utilityTool.Pattern;
 
 public class PlayerTrain{
     Entity trainee;
     Button[] trainButton = new Button[4];
     Stage stage;
-    Table trainButtonTable, lessonTable;
+    Table actionTable, trainingTable;
 
     TrainingStuff[] stuffs = new TrainingStuff[5];
     Button[] lesson = new Button[5];
-    Texture bgTexture;
+    Texture[] bgTexture = new Texture[2];
+    int textureIndex = 0;
 
     //Gameplay process
     int process = 100;
@@ -32,7 +33,8 @@ public class PlayerTrain{
         this.trainee = trainee;
         this.stage = stage;
 
-        bgTexture = Main.getAm().getTexture("[BG]Edgarth");
+        bgTexture[0] = Main.getAm().getTexture("[BG]Edgarth");
+        bgTexture[1] = Main.getAm().getTexture("[UI]Training");
 
         createTrainingStuff();
         createLessonTable();
@@ -40,20 +42,11 @@ public class PlayerTrain{
     }
 
     private void createTrainingStuff() {
+        String[] stfStr = Main.json.fromJson(Pattern.TrainingStuff.class, Gdx.files.internal("Json/TrainingStuff/ Pattern/HarthPattern.json")).getStuffs();
+        stuffs = Pattern.TrainingStuff.getStuff(stfStr);
+
         for(int i = 0; i < 5; i++){
-            String path = "Json/TrainingStuff/";
-
-            path += switch (i){
-                case 0 -> "Constitution";
-                case 1 -> "Dexterity";
-                case 2 -> "Intelligent";
-                case 3 -> "Strength";
-                case 4 -> "Wisdom";
-                default -> throw new IllegalStateException("Unexpected value: " + i);
-            };
-            path += ".json";
-
-            stuffs[i] = Main.json.fromJson(TrainingStuff.class, Gdx.files.internal(path));
+            if(stuffs[i] == null) continue;
 
             lesson[i] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
             int stuffIndex = i;
@@ -61,34 +54,44 @@ public class PlayerTrain{
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     gainStats(stuffs[stuffIndex]);
+                    textureIndex = 0;
                 }
             });
         }
     }
     private void createLessonTable() {
-        lessonTable = new Table();
-        lessonTable.setFillParent(true);
-        lessonTable.setVisible(false);
-        lessonTable.setName("LessonTable");
-        lessonTable.setTouchable(Touchable.childrenOnly);
-        lessonTable.center().bottom().padBottom(10);
+        trainingTable = new Table();
+        trainingTable.setFillParent(true);
+        trainingTable.setName("LessonTable");
+        trainingTable.setVisible(false);
+        trainingTable.setTouchable(Touchable.childrenOnly);
+        trainingTable.center().top().padTop(65);
 
-        lessonTable.add(lesson[0]);
-        lessonTable.add(lesson[1]);
-        lessonTable.add(lesson[2]);
-        lessonTable.row();
-        lessonTable.add(lesson[3]);
-        lessonTable.add(lesson[4]);
+        for(int i = 0; i < lesson.length; i++){
+            if(lesson[i] != null){
+                String str = switch (stuffs[i].getName()){
+                        case "CON" -> "Constitution";
+                        case "DEX" -> "Dexterity";
+                        case "INT" -> "Intelligent";
+                        case "STR" -> "Strength";
+                        case "WIS" -> "Wisdom";
+                        default -> "NONE";
+                    };
+                trainingTable.add(new Label(str,Main.getAm().getSkin())).padRight(5).padLeft(20).align(Align.left);
+                trainingTable.add(new Label("Level: " + stuffs[i].getLevel(),Main.getAm().getSkin())).padLeft(10).padRight(20).align(Align.left);
+                trainingTable.add(lesson[i]).padLeft(10).row();
+            }
+        }
 
-        stage.addActor(lessonTable);
+        stage.addActor(trainingTable);
     }
 
     private void createTrainTable(){
-        trainButtonTable = new Table();
-        trainButtonTable.setName("TrainTable");
-        trainButtonTable.setFillParent(true);
-        trainButtonTable.setTouchable(Touchable.childrenOnly);
-        trainButtonTable.defaults().pad(5f).padLeft(20f).padRight(20);
+        actionTable = new Table();
+        actionTable.setName("TrainTable");
+        actionTable.setFillParent(true);
+        actionTable.setTouchable(Touchable.childrenOnly);
+        actionTable.defaults().pad(5f).padLeft(20f).padRight(20);
 
         trainButton[0] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
         trainButton[0].setName("TrainButton");
@@ -97,6 +100,7 @@ public class PlayerTrain{
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 turnDown();
+                textureIndex++;
             }
         });
 
@@ -107,14 +111,13 @@ public class PlayerTrain{
         trainButton[3] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
         trainButton[3].setName("TrainButton");
 
-        trainButtonTable.center().bottom().padBottom(10);
-        trainButtonTable.add(trainButton[0]);
-        trainButtonTable.add(trainButton[1]);
-        trainButtonTable.row();
-        trainButtonTable.add(trainButton[2]);
-        trainButtonTable.add(trainButton[3]);
+        actionTable.center().bottom().padBottom(10);
+        actionTable.add(trainButton[0]);
+        actionTable.add(trainButton[1]).row();
+        actionTable.add(trainButton[2]);
+        actionTable.add(trainButton[3]);
 
-        stage.addActor(trainButtonTable);
+        stage.addActor(actionTable);
     }
 
     private void gainStats(TrainingStuff stuff){
@@ -147,15 +150,15 @@ public class PlayerTrain{
     }
 
     private void setVisible(boolean visible) {
-        if (trainButtonTable != null) {
-            trainButtonTable.setVisible(visible);
+        if (actionTable != null) {
+            actionTable.setVisible(visible);
         }
-        if(lessonTable != null){
-            lessonTable.setVisible(!visible);
+        if(trainingTable != null){
+            trainingTable.setVisible(!visible);
         }
     }
 
     public void draw(float width, float height) {
-        Main.getBatch().draw(bgTexture, 0, 0, width, height);
+        Main.getBatch().draw(bgTexture[textureIndex], 0, 0, width, height);
     }
 }

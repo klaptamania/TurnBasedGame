@@ -47,6 +47,7 @@ public class AssetManager {
         textures.put("Dwarf", new Texture(Gdx.files.internal("Entity/dwarf.png")));
         textures.put("BGTemper", new Texture(Gdx.files.internal("Background/psor.png")));
         textures.put("[BG]Edgarth", new Texture(Gdx.files.internal("Background/Edgarth.png")));
+        textures.put("[UI]Training", new Texture(Gdx.files.internal("Background/TrainImage.png")));
         textures.put("Bone", new Texture(Gdx.files.internal("Entity/bone.png")));
 
         //Item
