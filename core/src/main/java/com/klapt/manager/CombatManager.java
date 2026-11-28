@@ -582,9 +582,9 @@ public class CombatManager {
     public void draw(SpriteBatch batch, Texture bg, float deltaTime) {
         batch.draw(bg, 0, 0, width, height);
 
-        EntityRenderer.draw(batch, player, player.getX(), player.getY(), deltaTime);
+        if(player != null) EntityRenderer.draw(batch, player, player.getX(), player.getY(), deltaTime);
 
-        EntityRenderer.draw(batch, opponent, opponent.getX(), opponent.getY(), deltaTime);
+        if(opponent != null) EntityRenderer.draw(batch, opponent, opponent.getX(), opponent.getY(), deltaTime);
     }
 
     public void resize(int width, int height) {

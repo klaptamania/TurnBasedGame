@@ -2,8 +2,10 @@ package com.klapt.rendering;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.klapt.entity.Entity;
@@ -14,8 +16,9 @@ import com.klapt.main.Main;
 import com.klapt.skill.Effect;
 
 public class EntityRenderer {
-    public static void draw(SpriteBatch batch, Entity entity, float x, float y, float deltaTime){
+    public static int[] armorOrder = {3, 1, 4, 5, 0, 2};
 
+    public static void draw(SpriteBatch batch, Entity entity, float x, float y, float deltaTime){
         if(!entity.isAlive()){
             batch.draw(Main.getAm().getTexture("Bone"), x, y, GameScreen.imageTile, GameScreen.imageTile);
         }else{
@@ -34,15 +37,37 @@ public class EntityRenderer {
 
             for(Item i : texture.getArmor()){
                 if(i != null){
-                    if(i.getType().contentEquals("Head") && i.getName().contentEquals("Wizard Hat")){
-                        batch.draw(i.getTexture(), x, y, GameScreen.imageTile, GameScreen.imageTile + 16);
+                    float nerf = y;
+                    String textureName = i.getName();
+                    if ("Dwarf".equals(entity.getRace())) {
+                        switch (i.getPosition()) {
+                            case FEET:
+                                break;
+                            case LEG, SHOULDER:
+                                textureName += " Dwarf";
+                                break;
+                            default:
+                                nerf -= 12f;
+                                break;
+                        }
+                    }
+                    if(i.getSpecial() == Item.Special.TALL){
+
+                        batch.draw(Main.getAm().getTexture(textureName), x, nerf, GameScreen.imageTile, GameScreen.imageTile * 2);
                         continue;
                     }
-                    batch.draw(i.getTexture(), x, y, GameScreen.imageTile, GameScreen.imageTile);
+                    batch.draw(Main.getAm().getTexture(textureName), x, nerf, GameScreen.imageTile, GameScreen.imageTile);
                 }
             }
 
-            if(texture.getWeapon() != null) batch.draw(texture.getWeapon(), x, y, GameScreen.imageTile, GameScreen.imageTile);
+            if(texture.getWeapon() != null) {
+                float nerfY = y, nerfX = x;
+                if("Dwarf".equals(entity.getRace())){
+                    nerfY -= 10;
+                    nerfX -= 2;
+                }
+                batch.draw(texture.getWeapon(), nerfX, nerfY, GameScreen.imageTile, GameScreen.imageTile);
+            }
 
 
             if(batch.getColor() != Color.WHITE) batch.setColor(Color.WHITE);
@@ -60,19 +85,51 @@ public class EntityRenderer {
 
         stack.add(new Image(texture.getTexture()));
 
-        for(Item i : texture.getArmor()){
+        for(int a : armorOrder){
+            Item i = entity.getArmor()[a];
             if(i != null){
-                if(i.getType().contentEquals("Head") && i.getName().contentEquals("Wizard Hat")){
-                    Image image = new Image(i.getTexture());
-                    image.setSize(GameScreen.imageTile, GameScreen.imageTile + 16);
-                    stack.add(image);
-                    continue;
+                float topPad = 0f;
+                float bottomPad = 0f;
+                TextureRegion region = new TextureRegion(i.getTexture());
+                if ("Dwarf".equals(entity.getRace())) {
+                    switch (i.getPosition()) {
+                        case FEET:
+                            break;
+                        case LEG, SHOULDER:
+                            region = new TextureRegion(Main.getAm().getTexture(i.getName() + " Dwarf"));
+                            break;
+                        default:
+                            topPad += 24f;
+                            bottomPad = -24f;
+                            break;
+                    }
                 }
-                stack.add(new Image(i.getTexture()));
+                Container<Image> tallWrapper = new Container<>(new Image(region));
+
+                if(i.getSpecial() == Item.Special.TALL){
+                    topPad = -(GameScreen.imageTile * 2);
+                    bottomPad = 0f;
+
+                    if ("Dwarf".equals(entity.getRace())) {
+                        topPad += 24f;
+                        bottomPad = -24f;
+                    }
+                }
+                tallWrapper.fill().padTop(topPad).padBottom(bottomPad);
+                stack.add(tallWrapper);
             }
         }
 
-        if(texture.getWeapon() != null) stack.add(new Image(texture.getWeapon()));
+        if (texture.getWeapon() != null) {
+            if("Dwarf".contentEquals(entity.getRace())){
+                Image img = new Image(texture.getWeapon());
+                Container<Image> wrapper = new Container<>(img);
+                wrapper.fill().padBottom(-20).padTop(20).padLeft(-4).padRight(4);
+                stack.add(wrapper);
+            }else{
+                stack.add(new Image(texture.getWeapon()));
+            }
+        }
 
         return stack;
     }

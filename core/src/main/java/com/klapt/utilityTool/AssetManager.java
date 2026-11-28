@@ -64,10 +64,12 @@ public class AssetManager {
         textures.put("Wizard Hat", new Texture(Gdx.files.internal("Image/Armor/Head/wizardHat.png")));
         textures.put("Iron Chestplate", new Texture(Gdx.files.internal("Image/Armor/Body/iron_chestplate.png")));
         textures.put("Iron Leggings", new Texture(Gdx.files.internal("Image/Armor/Leg/iron_leggings.png")));
+        textures.put("Iron Leggings Dwarf", new Texture(Gdx.files.internal("Image/Armor/Leg/ironLeggingsDwarf.png")));
         textures.put("Iron Helm", new Texture(Gdx.files.internal("Image/Armor/Head/iron_helm.png")));
         textures.put("Iron Boots", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBoots.png")));
         textures.put("Iron Gauntlet", new Texture(Gdx.files.internal("Image/Armor/Arm/iron_gauntlet.png")));
         textures.put("Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloak.png")));
+        textures.put("Cloak Dwarf", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakDwarf.png")));
         textures.put("Wizard Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/wizardCloak.png")));
 
         //Animation
@@ -144,6 +146,21 @@ public class AssetManager {
 
         //Particle
         textures.put("[Particle]Text", new Texture(Gdx.files.internal("Image/Particle/TextParticle.png")));
+
+        //ItemIcon
+        textures.put("[ItemIcon]Iron Helm", new Texture(Gdx.files.internal("Image/ItemIcon/IronHelm.png")));
+        textures.put("[ItemIcon]Zweihander", new Texture(Gdx.files.internal("Image/ItemIcon/Zweihander.png")));
+        textures.put("[ItemIcon]Bow", new Texture(Gdx.files.internal("Image/ItemIcon/Bow.png")));
+        textures.put("[ItemIcon]Katana", new Texture(Gdx.files.internal("Image/ItemIcon/katana.png")));
+        textures.put("[ItemIcon]Straight Sword", new Texture(Gdx.files.internal("Image/ItemIcon/StraightSword.png")));
+        textures.put("[ItemIcon]Wooden Staff", new Texture(Gdx.files.internal("Image/ItemIcon/WoodenStaff.png")));
+        textures.put("[ItemIcon]Wizard Hat", new Texture(Gdx.files.internal("Image/ItemIcon/wizardHatIcon.png")));
+        textures.put("[ItemIcon]Iron Chestplate", new Texture(Gdx.files.internal("Image/ItemIcon/ironChestPlate.png")));
+        textures.put("[ItemIcon]Iron Boots", new Texture(Gdx.files.internal("Image/ItemIcon/ironBoots.png")));
+        textures.put("[ItemIcon]Iron Leggings", new Texture(Gdx.files.internal("Image/ItemIcon/IronLeggings.png")));
+        textures.put("[ItemIcon]Iron Gauntlet", new Texture(Gdx.files.internal("Image/ItemIcon/iron_gauntlet.png")));
+        textures.put("[ItemIcon]Cloak", new Texture(Gdx.files.internal("Image/ItemIcon/cloak.png")));
+
     }
 
     public Texture getTexture(String name){

@@ -6,5 +6,5 @@
   "physicalDef": 1,
   "poise":  5,
   "magicalDef": 10,
-  "type": "Shoulder"
+  "position": "SHOULDER"
 }

@@ -5,5 +5,5 @@
   "requiredInt": 0,
   "physicalDef": 5,
   "poise":  8,
-  "type": "Leg"
+  "position": "LEG"
 }

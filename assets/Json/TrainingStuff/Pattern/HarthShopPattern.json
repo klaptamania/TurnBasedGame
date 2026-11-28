@@ -3,7 +3,11 @@
     "Heavy#Zweihander#10",
     "Medium#Straight Sword#4",
     "Super Light#Wooden Staff#1",
-    "Head#Iron Helm#1",
-    "Super Light#Wooden Staff#1"
+    "Body#Iron Chestplate#1",
+    "Head#Iron Helm#13",
+    "FEET#Iron Boots#16",
+    "LEG#Iron Leggings#15",
+    "ARM#Iron Gauntlet#15",
+    "SHOULDER#Cloak#15"
   ]
 }

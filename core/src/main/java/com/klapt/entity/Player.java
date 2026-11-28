@@ -28,7 +28,7 @@ public class Player extends Entity{
         int maxHp;
         int con, dex, intel, str, wis;
         int maxPoise = 0;
-        String name, town;
+        String name, town, race;
         boolean noble;
 
         EntityTexture texture;
@@ -90,6 +90,10 @@ public class Player extends Entity{
             this.town = town;
             return this;
         }
+        public PlayerBuilder race(String race){
+            this.race = race;
+            return this;
+        }
         public Player build() {
             return new Player(this);
         }
@@ -112,6 +116,7 @@ public class Player extends Entity{
         this.name = builder.name;
         this.noble = builder.noble;
         this.town = builder.town;
+        this.race = builder.race;
 
         load();
     }
@@ -154,6 +159,7 @@ public class Player extends Entity{
         copy.currentState = this.currentState;
         copy.currentAction = this.currentAction;
         copy.noble = this.noble;
+        copy.race = this.race;
 
         // Strings & Paths
         copy.name = this.name;

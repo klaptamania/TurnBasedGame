@@ -17,6 +17,7 @@ public class EntityFactory {
     public static Entity getEntityFromJson(String filePath, int index, boolean isAlly){
         Entity entity = isAlly ? Main.json.fromJson(Entity.class, Gdx.files.internal(filePath)) : Main.json.fromJson(Enemy.class, Gdx.files.internal(filePath));
         entity.jsonLoad(index);
+        entity.setRace("Human");
         return entity;
     }
 
@@ -62,7 +63,7 @@ public class EntityFactory {
 
         String townName = UtilityTools.getRandomStringFromJson("Text/Town.txt");
 
-        return new Player.PlayerBuilder().texture(new EntityTexture(race, "", null)).town(townName).noble(isNoble).name(name).maxHp(hp).con(con).dex(dex).str(str).wis(wis).intel(intel).maxPoise(poise).skillPoint(skillPoint).spRegen(spRegen).build();
+        return new Player.PlayerBuilder().texture(new EntityTexture(race, "", null)).town(townName).noble(isNoble).name(name).maxHp(hp).con(con).dex(dex).str(str).wis(wis).intel(intel).maxPoise(poise).skillPoint(skillPoint).spRegen(spRegen).race(race).build();
     }
 
 }

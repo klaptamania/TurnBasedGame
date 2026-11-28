@@ -52,6 +52,8 @@ public class Entity implements Gacha {
     public enum State {IDLE, CASTING, RECOVERY}
     State currentState = State.IDLE;
 
+    String race;
+
     //================Equipment=================//
     Item weapon;
     Item[] armor = new Item[6];
@@ -279,6 +281,7 @@ public class Entity implements Gacha {
     }
 
     public void jsonLoad(int index) {
+        race = "Human";
         this.index = index;
         name += " " + (index);
 
@@ -312,23 +315,23 @@ public class Entity implements Gacha {
                 if (armorPath == null || armorPath.isEmpty()) continue;
                 Item temp = Main.json.fromJson(Item.class, Gdx.files.internal(armorPath));
                 if (temp != null && temp.getType() != null) {
-                    switch (temp.getType()) {
-                        case "Head":
+                    switch (temp.getPosition()) {
+                        case HEAD:
                             armor[0] = temp;
                             break;
-                        case "Body":
+                        case BODY:
                             armor[1] = temp;
                             break;
-                        case "Shoulder":
+                        case SHOULDER:
                             armor[2] = temp;
                             break;
-                        case "Arm":
+                        case ARM:
                             armor[3] = temp;
                             break;
-                        case "Leg":
+                        case LEG:
                             armor[4] = temp;
                             break;
-                        case "Feet":
+                        case FEET:
                             armor[5] = temp;
                             break;
                     }
@@ -481,6 +484,7 @@ public class Entity implements Gacha {
         copy.actionTime = this.actionTime;
         copy.currentState = this.currentState;
         copy.currentAction = this.currentAction;
+        copy.race = this.race;
 
         // Strings & Paths
         copy.name = this.name;

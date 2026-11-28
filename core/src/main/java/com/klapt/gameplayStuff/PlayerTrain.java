@@ -18,6 +18,7 @@ import com.klapt.entity.Player;
 import com.klapt.equipment.Item;
 import com.klapt.factory.EntityFactory;
 import com.klapt.main.Main;
+import com.klapt.main.screen.GameScreen;
 import com.klapt.manager.MoveManager;
 import com.klapt.model.TrainingStuff;
 import com.klapt.rendering.EntityRenderer;
@@ -133,7 +134,7 @@ public class PlayerTrain{
     private Table createInventoryPanel(){
         Table panel = createSmallTable("InventoryTable");
         characterStack = EntityRenderer.getAllTexture(trainee);
-        panel.add(characterStack).size(200,200).padLeft(-50);
+        panel.add(characterStack).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-50);
         equipment = new Table();
         panel.add(equipment).row();
 
@@ -160,15 +161,22 @@ public class PlayerTrain{
 
         // Equipment
         equipment.clearChildren();
-        
-        equipment.add(createEquipSlot(trainee.getWeapon())).size(44f, 44f).pad(4f);
+
+        Stack weaponStack = new Stack();
+        weaponStack.add(new Image(Main.getAm().getTexture("[Button]NonEquip")));
+        weaponStack.add(createEquipSlot(trainee.getWeapon()));
+
+        equipment.add(weaponStack).size(44f, 44f).pad(4f);
         Table microTable = new Table();
         microTable.defaults().size(44f, 44f).pad(4f);
         int col = 0;
         Item[] armors = trainee.getArmor();
         if (armors != null) {
             for (Item armor : armors) {
-                var cell = microTable.add(createEquipSlot(armor));
+                Stack armorStack = new Stack();
+                armorStack.add(new Image(Main.getAm().getTexture("[Button]NonEquip")));
+                armorStack.add(createEquipSlot(armor));
+                var cell = microTable.add(armorStack);
                 col++;
                 if (col >= 2) {
                     col = 0;
@@ -188,7 +196,7 @@ public class PlayerTrain{
             rowTable.center();
             rowTable.setTouchable(Touchable.childrenOnly);
 
-            Button button = new ImageButton( new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(i.getName()))));
+            Button button = new ImageButton( new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[ItemIcon]"+i.getName()))));
             button.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -206,7 +214,7 @@ public class PlayerTrain{
         }
     }
     private Button createEquipSlot(Item item) {
-        String texName = (item != null) ? item.getName() : "[Button]NonEquip";
+        String texName = (item != null) ? "[ItemIcon]" + item.getName() : "[Button]NonEquip";
         Button btn = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(texName))));
 
         if (item != null) {
@@ -270,6 +278,7 @@ public class PlayerTrain{
                 case FEET -> 5;
                 default -> -1;
             };
+
             Item[] armor = trainee.getArmor();
             if (armor[index] != null) {
                 ((Player) trainee).getInventory().add(armor[index]);
@@ -362,7 +371,9 @@ public class PlayerTrain{
             Table rowTable = new Table();
             rowTable.setTouchable(Touchable.childrenOnly);
 
-            ImageButton itemBtn = new ImageButton( new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(textureKey))));
+            String textureName = "[ItemIcon]" + textureKey;
+
+            ImageButton itemBtn = new ImageButton( new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(textureName))));
             itemBtn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -652,10 +663,11 @@ public class PlayerTrain{
             case "Town":
                 break;
         }
-
         MoveManager.onCDSkill(trainee, 100);
         EntityBehavior.statusProcessing(trainee, 100);
         trainee.resetActionTime();
+        System.out.println("Race: " + trainee.getRace());
+
 
         gh.startCombat(enemy);
 
