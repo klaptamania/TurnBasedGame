@@ -10,5 +10,6 @@
   "activeSkillPath": [
     "Json/Skill/ACTIVE_WEAPON_Reflection.json",
     "Json/Skill/ACTIVE_WEAPON_Iaido.json"
-  ]
+  ],
+  "position": "WEAPON"
 }

@@ -299,5 +299,9 @@ public class CharacterChoosing extends Table {
 
     private void create(){
         this.trainee = EntityFactory.generate();
+        if(!trainee.containSkill("Nuclear Magic")){
+            trainee.addSkill("ACTIVE_Nuclear_Magic");
+        }
+        ((Player)trainee).setGold(200);
     }
 }

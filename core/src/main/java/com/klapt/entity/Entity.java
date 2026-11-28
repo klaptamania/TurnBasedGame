@@ -515,7 +515,6 @@ public class Entity implements Gacha {
         moveSet.add(Main.json.fromJson(Move.class, Gdx.files.internal("Json/Move/" + moveName +".json")));
     }
     public void addSkill(String skillName){
-        if(containSkill(skillName)) return;
         activeSkill.add(Main.json.fromJson(Skill.class, Gdx.files.internal("Json/Skill/" + skillName +".json")));
     }
 
@@ -523,6 +522,16 @@ public class Entity implements Gacha {
         if (activeSkill == null || name == null) return false;
 
         for (Skill s : activeSkill) {
+            if (s != null && name.equals(s.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+    public boolean containMove(String name) {
+        if (moveSet == null || name == null) return false;
+
+        for (Move s : moveSet) {
             if (s != null && name.equals(s.getName())) {
                 return true;
             }

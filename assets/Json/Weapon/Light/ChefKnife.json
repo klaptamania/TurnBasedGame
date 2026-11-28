@@ -6,5 +6,6 @@
   "baseDamage": 10,
   "conScale": "C",
   "dexScale": "C",
-  "type": "Light"
+  "type": "Light",
+  "position": "WEAPON"
 }

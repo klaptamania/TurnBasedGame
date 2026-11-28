@@ -6,5 +6,6 @@
   "baseDamage": 50,
   "conScale": "A+",
   "strScale": "A",
-  "type": "Heavy"
+  "type": "Heavy",
+  "position": "WEAPON"
 }

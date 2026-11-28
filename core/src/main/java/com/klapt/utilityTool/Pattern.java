@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.klapt.entity.Entity;
+import com.klapt.equipment.Item;
 import com.klapt.factory.EntityFactory;
 import com.klapt.main.Main;
 import com.klapt.model.TrainingStuff;
@@ -106,5 +107,11 @@ public class Pattern {
 
             return list;
         }
+    }
+
+    public static class ShopPattern{
+        @Getter
+        String[] name;
+        public ShopPattern() {}
     }
 }

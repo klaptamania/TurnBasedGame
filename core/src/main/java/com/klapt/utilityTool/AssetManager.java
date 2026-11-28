@@ -129,7 +129,13 @@ public class AssetManager {
         textures.put("[Button]Generate", new Texture(Gdx.files.internal("Image/UI/Button/GenerateButton.png")));
         textures.put("[Button]Confirm", new Texture(Gdx.files.internal("Image/UI/Button/ConfirmButton.png")));
         textures.put("[Button]Reroll", new Texture(Gdx.files.internal("Image/UI/Button/RerollButton.png")));
-        textures.put("[Button]TrainButton", new Texture(Gdx.files.internal("Image/UI/Button/trainButton.png")));
+        textures.put("[Button]Train", new Texture(Gdx.files.internal("Image/UI/Button/trainButton.png")));
+        textures.put("[Button]Inventory", new Texture(Gdx.files.internal("Image/UI/Button/inventoryButton.png")));
+        textures.put("[Button]Added", new Texture(Gdx.files.internal("Image/UI/Button/addedButton.png")));
+        textures.put("[Button]Shop", new Texture(Gdx.files.internal("Image/UI/Button/shopButton.png")));
+        textures.put("[Button]Adventure", new Texture(Gdx.files.internal("Image/UI/Button/adventurebuttn.png")));
+
+        textures.put("[Button]NonEquip", new Texture(Gdx.files.internal("Image/UI/Icon/NonEquipIcon.png")));
 
         //Dialogue
         textures.put("[Prologue]First", new Texture(Gdx.files.internal("Image/Dialogue/godEx.png")));

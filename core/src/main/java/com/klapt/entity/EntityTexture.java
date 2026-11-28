@@ -19,4 +19,10 @@ public class EntityTexture {
         if(items != null) System.arraycopy(items, 0, armor, 0, 5);
     }
 
+    public static void reload(Entity entity){
+        EntityTexture thisET = entity.getEntityTexture();
+        thisET.texture = entity.getEntityTexture().getTexture();
+        thisET.weapon = entity.getWeapon() != null ? entity.getWeapon().getTexture() : null;
+        System.arraycopy(entity.getArmor(), 0, thisET.armor, 0, 5);
+    }
 }

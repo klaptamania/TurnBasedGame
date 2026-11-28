@@ -1,16 +1,24 @@
 package com.klapt.entity;
 
+import com.klapt.equipment.Item;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 public class Player extends Entity{
     @Getter
     @Setter
     String town;
     boolean noble;
+    @Getter
+    @Setter
+    List<Item> inventory = new ArrayList<>();
+    @Getter
+    @Setter
+    int gold;
 
     public Player(){
         super();

@@ -132,7 +132,7 @@ public class EntityBehavior {
             if(duration <= 0){
                 entity.addRemoveKeySet(name);
             }
-            int amount = 0;
+            int amount;
             //Process Status
             String[] container = name.split(" ");
             switch(container[0]){

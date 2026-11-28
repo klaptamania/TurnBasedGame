@@ -13,6 +13,8 @@ import java.util.List;
 
 @Getter
 public class Item implements Json.Serializable {
+    public enum Position {HEAD, BODY, ARM, FEET, LEG, SHOULDER, WEAPON, NONE};
+
     //=================Require===============//
     private int requiredCon, requiredDex, requiredInt, requiredStr, requiredWis;
     private String conScale, dexScale, intScale, strScale, wisScale;
@@ -22,6 +24,7 @@ public class Item implements Json.Serializable {
     //==============Information==============//
     private String name;
     private String type;
+    private Position position;
 
     private transient Texture texture;
 
@@ -57,6 +60,7 @@ public class Item implements Json.Serializable {
     public void read(Json json, JsonValue jsonData) {
         this.name = jsonData.getString("name", "Unknown Item");
         this.type = jsonData.getString("type", "None");
+        this.position = json.readValue("position", Position.class, Position.NONE, jsonData);
 
         this.requiredCon = jsonData.getInt("requiredCon", 0);
         this.requiredDex = jsonData.getInt("requiredDex", 0);

@@ -3,6 +3,9 @@ package com.klapt.rendering;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityTexture;
 import com.klapt.equipment.Item;
@@ -47,6 +50,31 @@ public class EntityRenderer {
 
             drawHealthBar(batch, entity);
         }
+    }
+
+    public static Stack getAllTexture(Entity entity){
+        Stack stack = new Stack();
+        stack.setTouchable(Touchable.disabled);
+
+        EntityTexture texture = entity.getTexture();
+
+        stack.add(new Image(texture.getTexture()));
+
+        for(Item i : texture.getArmor()){
+            if(i != null){
+                if(i.getType().contentEquals("Head") && i.getName().contentEquals("Wizard Hat")){
+                    Image image = new Image(i.getTexture());
+                    image.setSize(GameScreen.imageTile, GameScreen.imageTile + 16);
+                    stack.add(image);
+                    continue;
+                }
+                stack.add(new Image(i.getTexture()));
+            }
+        }
+
+        if(texture.getWeapon() != null) stack.add(new Image(texture.getWeapon()));
+
+        return stack;
     }
 
     public static void drawHealthBar(SpriteBatch batch, Entity entity){

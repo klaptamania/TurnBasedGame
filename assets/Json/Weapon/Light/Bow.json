@@ -12,5 +12,6 @@
   "activeSkillPath": [
     "Json/Skill/ACTIVE_WEAPON_PenetrateArrow.json"
   ],
-  "type": "Light"
+  "type": "Light",
+  "position": "WEAPON"
 }

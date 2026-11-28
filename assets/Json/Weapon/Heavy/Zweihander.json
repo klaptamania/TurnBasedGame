@@ -9,5 +9,6 @@
   "type": "Heavy",
   "activeSkillPath": [
     "Json/Skill/ACTIVE_WEAPON_Thrust.json"
-  ]
+  ],
+  "position": "WEAPON"
 }

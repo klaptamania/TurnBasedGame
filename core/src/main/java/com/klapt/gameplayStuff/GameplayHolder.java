@@ -5,6 +5,10 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.klapt.entity.Entity;
+import com.klapt.entity.EntityTexture;
+import com.klapt.entity.Player;
+import com.klapt.equipment.Item;
+import com.klapt.factory.EntityFactory;
 import com.klapt.main.Main;
 import com.klapt.main.screen.GameScreen;
 import com.klapt.manager.CombatManager;
@@ -29,6 +33,7 @@ public class GameplayHolder {
         stage = new Stage(new FitViewport(360, 640), batch);
 
         stage.addActor(new CharacterChoosing(null));
+        stage.setDebugAll(true);
 
         Gdx.input.setInputProcessor(stage);
     }
