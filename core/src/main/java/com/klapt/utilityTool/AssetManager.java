@@ -112,21 +112,21 @@ public class AssetManager {
         //UI
         textures.put("HealthGrayBar", new Texture(Gdx.files.internal("Image/UI/grayHealthBar.png")));
         textures.put("HealthBar", new Texture(Gdx.files.internal("Image/UI/healthBar.png")));
-        textures.put("AttackIcon", new Texture(Gdx.files.internal("Image/UI/Icon/AttackIcon.png")));
-        textures.put("SkillsIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon.png")));
-        textures.put("WaitingIcon", new Texture(Gdx.files.internal("Image/UI/Icon/WaitingIcon.png")));
-        textures.put("BlockIcon", new Texture(Gdx.files.internal("Image/UI/Icon/Block.png")));
-        textures.put("ThrustIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/ThrustIcon.png")));
-        textures.put("ThunderboltIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/ThunderboltIcon.png")));
-        textures.put("FireballIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/FireballIcon.png")));
-        textures.put("IaidoIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/IaidoIcon.png")));
-        textures.put("ReflectionIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/Reflect.png")));
-        textures.put("Penetrate ArrowIcon", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/Penetrate_Arrow.png")));
+        textures.put("[Icon]Attack", new Texture(Gdx.files.internal("Image/UI/Icon/AttackIcon.png")));
+        textures.put("[Icon]Skills", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon.png")));
+        textures.put("[Icon]Waiting", new Texture(Gdx.files.internal("Image/UI/Icon/WaitingIcon.png")));
+        textures.put("[Icon]Block", new Texture(Gdx.files.internal("Image/UI/Icon/Block.png")));
+        textures.put("[Icon]Thrust", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/ThrustIcon.png")));
+        textures.put("[Icon]Thunderbolt", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/ThunderboltIcon.png")));
+        textures.put("[Icon]Fireball", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/FireballIcon.png")));
+        textures.put("[Icon]Iaido", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/IaidoIcon.png")));
+        textures.put("[Icon]Reflection", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/Reflect.png")));
+        textures.put("[Icon]Penetrate Arrow", new Texture(Gdx.files.internal("Image/UI/Icon/SkillsIcon/Penetrate_Arrow.png")));
 
-        textures.put("SmashIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Smash.png")));
-        textures.put("Straight PunchIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/straightPunch.png")));
-        textures.put("SweepIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Sweep.png")));
-        textures.put("Shooting ArrowIcon", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/shootingArrow.png")));
+        textures.put("[Icon]Smash", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Smash.png")));
+        textures.put("[Icon]Straight Punch", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/straightPunch.png")));
+        textures.put("[Icon]Sweep", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/Sweep.png")));
+        textures.put("[Icon]Shooting Arrow", new Texture(Gdx.files.internal("Image/UI/Icon/MoveIcon/shootingArrow.png")));
 
         textures.put("[Button]Generate", new Texture(Gdx.files.internal("Image/UI/Button/GenerateButton.png")));
         textures.put("[Button]Confirm", new Texture(Gdx.files.internal("Image/UI/Button/ConfirmButton.png")));
@@ -160,6 +160,7 @@ public class AssetManager {
         textures.put("[ItemIcon]Iron Leggings", new Texture(Gdx.files.internal("Image/ItemIcon/IronLeggings.png")));
         textures.put("[ItemIcon]Iron Gauntlet", new Texture(Gdx.files.internal("Image/ItemIcon/iron_gauntlet.png")));
         textures.put("[ItemIcon]Cloak", new Texture(Gdx.files.internal("Image/ItemIcon/cloak.png")));
+        textures.put("[ItemIcon]Spell Book For Beginner", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
 
     }
 

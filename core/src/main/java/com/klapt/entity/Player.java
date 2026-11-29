@@ -1,12 +1,14 @@
 package com.klapt.entity;
 
 import com.klapt.equipment.Item;
+import com.klapt.skill.Skill;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Player extends Entity{
     @Getter
@@ -20,10 +22,20 @@ public class Player extends Entity{
     @Setter
     int gold;
 
+    @Getter
+    Map<String, Boolean> moveLearned = new HashMap<>();
+
     public Player(){
         super();
     }
-
+    public boolean hasItem(String itemName) {
+        for (Item item : inventory) {
+            if (item != null && item.getName().equals(itemName)) {
+                return true;
+            }
+        }
+        return false;
+    }
     public static class PlayerBuilder    {
         int maxHp;
         int con, dex, intel, str, wis;
@@ -34,6 +46,7 @@ public class Player extends Entity{
         EntityTexture texture;
 
         int spRegen, maxSkillPoint;
+
 
         public PlayerBuilder(){
         }
@@ -121,6 +134,21 @@ public class Player extends Entity{
         load();
     }
 
+    @Override
+    public List<Skill> getAllSkill() {
+        List<Skill> skillPool = new ArrayList<>();
+        if (this.getActiveSkill() != null) skillPool.addAll(this.getActiveSkill());
+
+        if (this.getWeapon() != null && this.getWeapon().haveActiveSkill()) {
+            for(Skill s : this.getWeapon().getActiveSkill()){
+                if(moveLearned.containsKey(s.getName())){
+                    skillPool.add(s);
+                }
+            }
+        }
+        return skillPool;
+    }
+
     public Player clone() {
         Player copy = new Player();
 
@@ -170,6 +198,7 @@ public class Player extends Entity{
         copy.armorPaths = this.armorPaths != null ? this.armorPaths.clone() : null;
         copy.activeSkillPaths = this.activeSkillPaths != null ? this.activeSkillPaths.clone() : null;
         copy.moveSetPath = this.moveSetPath != null ? this.moveSetPath.clone() : null;
+        copy.moveLearned = this.moveLearned;
 
         // Shared Texture & Equipment
         copy.entityTexture = this.entityTexture;

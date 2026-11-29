@@ -9,5 +9,10 @@
   "skillRecoverTime": 0.1,
   "poiseBreak": 100,
   "cost": 15,
-  "type": "Skill"
+  "type": "Skill",
+  "info": "Fire an armor-piercing arrow",
+  "scale" : [
+    "STR A+",
+    "DEX A+"
+  ]
 }

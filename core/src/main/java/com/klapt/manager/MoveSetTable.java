@@ -22,14 +22,14 @@ public class MoveSetTable extends Table {
 
         button = new Button[4];
 
-        button[0] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("AttackIcon"))));
+        button[0] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Icon]Attack"))));
         button[0].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
                 manager.executeNormalMove();
             }
         });
-        button[1] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("SkillsIcon"))));
+        button[1] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Icon]Skills"))));
         button[1].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
@@ -40,7 +40,7 @@ public class MoveSetTable extends Table {
                 }
             }
         });
-        button[2] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("WaitingIcon"))));
+        button[2] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Icon]Waiting"))));
         button[2].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){
@@ -49,7 +49,7 @@ public class MoveSetTable extends Table {
                 manager.executePlayerMoveActivation();
             }
         });
-        button[3] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("BlockIcon"))));
+        button[3] = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Icon]Block"))));
         button[3].addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y){

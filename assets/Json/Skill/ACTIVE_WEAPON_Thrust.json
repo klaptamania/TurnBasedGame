@@ -9,5 +9,10 @@
   "skillRecoverTime": 0.5,
   "poiseBreak": 40,
   "cost": 7,
-  "type": "Skill"
+  "type": "Skill",
+  "info": "Swiftly strike an opponent",
+  "scale" : [
+    "STR B+",
+    "DEX A+"
+  ]
 }

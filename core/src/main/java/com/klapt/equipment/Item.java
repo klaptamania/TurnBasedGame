@@ -13,7 +13,8 @@ import java.util.List;
 
 @Getter
 public class Item implements Json.Serializable {
-    public enum Position {HEAD, BODY, ARM, FEET, LEG, SHOULDER, WEAPON, NONE};
+    public enum Position {HEAD, BODY, ARM, FEET, LEG, SHOULDER, WEAPON, NONE}
+
     public enum Special {TALL, NORMAL}
 
     //=================Require===============//

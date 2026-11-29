@@ -8,7 +8,8 @@ import lombok.Setter;
 
 @lombok.Data
 public class Move implements Gacha {
-    protected String name, type;
+    protected String name, type, info;
+    protected String[] scale;
     protected int moveWeight;
     protected int damage;
     protected float skillCastSpeed, skillCastNeed, skillRecoverTime;

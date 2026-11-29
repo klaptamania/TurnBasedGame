@@ -23,9 +23,9 @@
   },
   {
     "race": "Dwarf",
-    "cBegin": 1, "cEnd": 4,
+    "cBegin": 1, "cEnd": 5,
     "dBegin": 1, "dEnd": 2,
-    "sBegin": 1, "sEnd": 3,
+    "sBegin": 1, "sEnd": 4,
     "wBegin": 0, "wEnd": 1,
     "iBegin": 0, "iEnd": 0,
     "spBegin": 1, "spEnd": 4,

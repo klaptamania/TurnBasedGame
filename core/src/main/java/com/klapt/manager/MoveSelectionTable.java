@@ -26,7 +26,7 @@ public class MoveSelectionTable extends Table {
 
         for(Move s : moveList){
             Stack stack = new Stack();
-            String textureName = moveList.get(counter).getName() + "Icon";
+            String textureName = "[Icon]" + moveList.get(counter).getName();
             Button button = new ImageButton(new TextureRegionDrawable(
                 Main.getAm().textureContain(textureName) ?
                     new TextureRegion(Main.getAm().getTexture(textureName)) :

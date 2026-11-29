@@ -8,6 +8,7 @@ import com.klapt.main.Main;
 import com.klapt.manager.CombatAction;
 import com.klapt.movement.Move;
 import com.klapt.skill.Skill;
+import com.klapt.utilityTool.UtilityTools;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -248,27 +249,27 @@ public class Entity implements Gacha {
             switch (i){
                 case 0:
                     if(!this.getWeapon().getStrScale().contentEquals("--")){
-                        percent += EquipmentBehaviour.scaleCalculator(this.getStr(), this.getWeapon().getStrScale());
+                        percent += UtilityTools.scaleCalculator(this.getStr(), this.getWeapon().getStrScale());
                     }
                     break;
                 case 1:
                     if(!this.getWeapon().getDexScale().contentEquals("--")){
-                        percent += EquipmentBehaviour.scaleCalculator(this.getDex(), this.getWeapon().getDexScale());
+                        percent += UtilityTools.scaleCalculator(this.getDex(), this.getWeapon().getDexScale());
                     }
                     break;
                 case 2:
                     if(!this.getWeapon().getIntScale().contentEquals("--")){
-                        percent += EquipmentBehaviour.scaleCalculator(this.getIntel(), this.getWeapon().getIntScale());
+                        percent += UtilityTools.scaleCalculator(this.getIntel(), this.getWeapon().getIntScale());
                     }
                     break;
                 case 3:
                     if(!this.getWeapon().getConScale().contentEquals("--")){
-                        percent += EquipmentBehaviour.scaleCalculator(this.getCon(), this.getWeapon().getConScale());
+                        percent += UtilityTools.scaleCalculator(this.getCon(), this.getWeapon().getConScale());
                     }
                     break;
                 case 4:
                     if(!this.getWeapon().getWisScale().contentEquals("--")){
-                        percent += EquipmentBehaviour.scaleCalculator(this.getWis(), this.getWeapon().getWisScale());
+                        percent += UtilityTools.scaleCalculator(this.getWis(), this.getWeapon().getWisScale());
                     }
                     break;
             }
@@ -517,6 +518,14 @@ public class Entity implements Gacha {
 
     public void addMove(String moveName){
         moveSet.add(Main.json.fromJson(Move.class, Gdx.files.internal("Json/Move/" + moveName +".json")));
+    }
+    public void removeMove(String moveName){
+        for(Move m : moveSet){
+            if (m.getName().contentEquals(moveName)){
+                moveSet.remove(m);
+                break;
+            }
+        }
     }
     public void addSkill(String skillName){
         activeSkill.add(Main.json.fromJson(Skill.class, Gdx.files.internal("Json/Skill/" + skillName +".json")));

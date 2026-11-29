@@ -302,6 +302,9 @@ public class CharacterChoosing extends Table {
         if(!trainee.containSkill("Nuclear Magic")){
             trainee.addSkill("ACTIVE_Nuclear_Magic");
         }
+        if(!trainee.containMove("Straight Punch")){
+            trainee.addMove("Straight_Punch");
+        }
         ((Player)trainee).setGold(200);
     }
 }

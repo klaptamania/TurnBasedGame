@@ -30,7 +30,7 @@ public class SkillSelectionTable extends Table {
 
         for (Skill s : skillLst) {
             Stack stack = new Stack();
-            String textureName = user.getAllSkill().get(counter).getName() + "Icon";
+            String textureName = "[Icon]" + user.getAllSkill().get(counter).getName();
             Button button = new ImageButton(new TextureRegionDrawable(
                 Main.getAm().textureContain(textureName) ?
                     new TextureRegion(Main.getAm().getTexture(textureName)) :

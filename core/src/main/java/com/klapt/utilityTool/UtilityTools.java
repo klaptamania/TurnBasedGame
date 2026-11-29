@@ -21,4 +21,25 @@ public class UtilityTools {
         }
         return container.get(MathUtils.random(0, container.size() - 1));
     }
+    static float scaleConverter(String scale) {
+        return switch (scale) {
+            case "S" -> 0.80f; // Max stat (999) ~800 dmg
+            case "A+" -> 0.70f; // Max stat (999) ~700 dmg
+            case "A" -> 0.60f; // Max stat (999) ~600 dmg
+            case "A-" -> 0.52f; // Max stat (999) ~520 dmg
+            case "B+" -> 0.44f; // Max stat (999) ~440 dmg
+            case "B" -> 0.36f; // Max stat (999) ~360 dmg
+            case "B-" -> 0.28f; // Max stat (999) ~280 dmg
+            case "C+" -> 0.21f; // Max stat (999) ~210 dmg
+            case "C" -> 0.15f; // Max stat (999) ~150 dmg
+            case "C-" -> 0.09f; // Max stat (999) ~90 dmg
+            case "D" -> 0.04f; // Max stat (999) ~40 dmg
+
+            default -> 0;
+        };
+    }
+
+    public static int scaleCalculator(int value, String scale) {
+        return Math.round(value * scaleConverter(scale));
+    }
 }

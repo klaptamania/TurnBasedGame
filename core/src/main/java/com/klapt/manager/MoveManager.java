@@ -14,6 +14,7 @@ import com.klapt.skill.Skill;
 import com.klapt.utilityTool.DamageText;
 import com.klapt.utilityTool.LineDrawer;
 import com.klapt.utilityTool.QuickGacha;
+import com.klapt.utilityTool.UtilityTools;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,7 +143,7 @@ public class MoveManager {
         int damage = s.getDamage();
 
         if (user.getWeapon() != null && user.getWeapon().getType().contentEquals("Super Light")) {
-            damage = s.getDamage() + EquipmentBehaviour.damageCalculate(user) + EquipmentBehaviour.scaleCalculator(user.getWis(), "A");
+            damage = s.getDamage() + EquipmentBehaviour.damageCalculate(user) + UtilityTools.scaleCalculator(user.getWis(), "A");
         }
 
         int offsetA = 0, offsetD = 0;
@@ -366,7 +367,7 @@ public class MoveManager {
 
                 user.setAlreadyAttack(true);
 
-                int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.45f + EquipmentBehaviour.physicalDefCalculate(target) * 0.5f));
+                int physicalDamage = physicalDamage(user, s, 1.7f) + Math.round(EquipmentBehaviour.physicalDefCalculate(target) * 0.5f);
 
                 float conPercent = Math.min(Entity.calculateStats(target.getCon(), 0.25f), 45f);
                 int damageReduced = MathUtils.clamp(Math.round(physicalDamage * (1 - conPercent / 100f)), 0, 10000);
@@ -433,7 +434,7 @@ public class MoveManager {
 
                 user.setAlreadyAttack(true);
 
-                int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.45f + user.getDex() * 0.75f));
+                int physicalDamage = physicalDamage(user, s, 1.7f);
 
                 float critChance = MathUtils.clamp(user.getCritRate() / 100f + 0.3f, 0, 1);
                 boolean isCrit = false;
@@ -497,7 +498,7 @@ public class MoveManager {
 
                 user.setAlreadyAttack(true);
 
-                int physicalDamage = Math.round((EquipmentBehaviour.damageCalculate(user) + damage * 1.7f + user.getStr() * 0.75f + user.getDex() * 0.75f));
+                int physicalDamage = physicalDamage(user,s, 1.7f);
 
                 float critChance = MathUtils.clamp(user.getCritRate() / 100f + 0.3f, 0, 1);
                 boolean isCrit = false;
@@ -567,7 +568,7 @@ public class MoveManager {
         //check this attack is Crit or not
         float critChance = MathUtils.clamp(user.getCritRate() / 100f, 0, 1);
 
-        int damage = m.getName().contentEquals("Straight Punch") ? EquipmentBehaviour.scaleCalculator(user.getStr(), "D") : EquipmentBehaviour.damageCalculate(user);
+        int damage = m.getName().contentEquals("Straight Punch") ?  UtilityTools.scaleCalculator(user.getStr(), "D") + UtilityTools.scaleCalculator(user.getCon(),"D") : EquipmentBehaviour.damageCalculate(user);
         boolean isCrit = false;
 
         if (MathUtils.randomBoolean(critChance)) {
@@ -642,6 +643,32 @@ public class MoveManager {
             return target;
         }
         return user;
+    }
+
+    private static int physicalDamage(Entity user, Skill skill, float damageMultiplier){
+        float damage = (EquipmentBehaviour.damageCalculate(user) + skill.getDamage() * damageMultiplier);
+
+        for(String s : skill.getScale()){
+            String[] container = s.split(" ");
+            switch(container[0]){
+                case "STR":
+                    damage += UtilityTools.scaleCalculator(user.getStr(), container[1]);
+                    break;
+                case "DEX":
+                    damage += UtilityTools.scaleCalculator(user.getDex(), container[1]);
+                    break;
+                case "CON":
+                    damage += UtilityTools.scaleCalculator(user.getCon(), container[1]);
+                    break;
+                case "INT":
+                    damage += UtilityTools.scaleCalculator(user.getIntel(), container[1]);
+                    break;
+                case "WIS":
+                    damage += UtilityTools.scaleCalculator(user.getWis(), container[1]);
+                    break;
+            }
+        }
+        return Math.round(damage);
     }
 
 }
