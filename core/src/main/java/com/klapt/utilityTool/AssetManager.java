@@ -46,31 +46,36 @@ public class AssetManager {
         textures.put("Elf", new Texture(Gdx.files.internal("Entity/elf.png")));
         textures.put("Dwarf", new Texture(Gdx.files.internal("Entity/dwarf.png")));
         textures.put("BGTemper", new Texture(Gdx.files.internal("Background/psor.png")));
-        textures.put("[BG]Edgarth", new Texture(Gdx.files.internal("Background/Edgarth.png")));
-        textures.put("[UI]Training", new Texture(Gdx.files.internal("Background/TrainImage.png")));
         textures.put("Bone", new Texture(Gdx.files.internal("Entity/bone.png")));
 
-        //Item
-        textures.put("Straight Sword", new Texture(Gdx.files.internal("Image/Weapon/Medium/straightSword.png")));
-        textures.put("Wooden Staff", new Texture(Gdx.files.internal("Image/Weapon/Super Light/woodenStaff.png")));
-        textures.put("Chef's Knife", new Texture(Gdx.files.internal("Image/Weapon/Light/chefKnife.png")));
-        textures.put("Katana", new Texture(Gdx.files.internal("Image/Weapon/Medium/katana.png")));
-        textures.put("Butcher Sword", new Texture(Gdx.files.internal("Image/Weapon/Heavy/butcherSword.png")));
-        textures.put("Zweihander", new Texture(Gdx.files.internal("Image/Weapon/Heavy/Zweihander.png")));
-        textures.put("Bow", new Texture(Gdx.files.internal("Image/Weapon/Light/bow.png")));
+        textures.put("[BG]Edgarth", new Texture(Gdx.files.internal("Background/Edgarth.png")));
+        textures.put("[UI]Training", new Texture(Gdx.files.internal("Background/TrainImage.png")));
+//Item
+        textures.put("[Item]Straight Sword", new Texture(Gdx.files.internal("Image/Weapon/Medium/straightSword.png")));
+        textures.put("[Item]Wooden Staff", new Texture(Gdx.files.internal("Image/Weapon/Super Light/woodenStaff.png")));
+        textures.put("[Item]Chef's Knife", new Texture(Gdx.files.internal("Image/Weapon/Light/chefKnife.png")));
+        textures.put("[Item]Katana", new Texture(Gdx.files.internal("Image/Weapon/Medium/katana.png")));
+        textures.put("[Item]Butcher Sword", new Texture(Gdx.files.internal("Image/Weapon/Heavy/butcherSword.png")));
+        textures.put("[Item]Zweihander", new Texture(Gdx.files.internal("Image/Weapon/Heavy/Zweihander.png")));
+        textures.put("[Item]Bow", new Texture(Gdx.files.internal("Image/Weapon/Light/bow.png")));
 
-
-        //Armor
-        textures.put("Wizard Hat", new Texture(Gdx.files.internal("Image/Armor/Head/wizardHat.png")));
-        textures.put("Iron Chestplate", new Texture(Gdx.files.internal("Image/Armor/Body/iron_chestplate.png")));
-        textures.put("Iron Leggings", new Texture(Gdx.files.internal("Image/Armor/Leg/iron_leggings.png")));
-        textures.put("Iron Leggings Dwarf", new Texture(Gdx.files.internal("Image/Armor/Leg/ironLeggingsDwarf.png")));
-        textures.put("Iron Helm", new Texture(Gdx.files.internal("Image/Armor/Head/iron_helm.png")));
-        textures.put("Iron Boots", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBoots.png")));
-        textures.put("Iron Gauntlet", new Texture(Gdx.files.internal("Image/Armor/Arm/iron_gauntlet.png")));
-        textures.put("Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloak.png")));
-        textures.put("Cloak Dwarf", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakDwarf.png")));
-        textures.put("Wizard Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/wizardCloak.png")));
+//Armor
+        textures.put("[Item]Wizard Hat", new Texture(Gdx.files.internal("Image/Armor/Head/wizardHat.png")));
+        textures.put("[Item]Iron Chestplate", new Texture(Gdx.files.internal("Image/Armor/Body/iron_chestplate.png")));
+        textures.put("[Item]Iron Chestplate Dwarf", new Texture(Gdx.files.internal("Image/Armor/Body/iron_chestplateDwarf.png")));
+        textures.put("[Item]Iron Leggings", new Texture(Gdx.files.internal("Image/Armor/Leg/iron_leggings.png")));
+        textures.put("[Item]Iron Leggings Dwarf", new Texture(Gdx.files.internal("Image/Armor/Leg/ironLeggingsDwarf.png")));
+        textures.put("[Item]Iron Helm", new Texture(Gdx.files.internal("Image/Armor/Head/iron_helm.png")));
+        textures.put("[Item]Iron Boots", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBoots.png")));
+        textures.put("[Item]Iron Boots Dwarf", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBootsDwarf.png")));
+        textures.put("[Item]Iron Gauntlet", new Texture(Gdx.files.internal("Image/Armor/Arm/iron_gauntlet.png")));
+        textures.put("[Item]Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloak.png")));
+        textures.put("[Item]Cloak Dwarf", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakDwarf.png")));
+        textures.put("[Item]Cloak Back", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakBack.png")));
+        textures.put("[Item]Cloak Dwarf Back", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakDwarfBack.png")));
+        textures.put("[Item]Wizard Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/wizardCloak.png")));
+        textures.put("[Item]Wizard Cloak Back", new Texture(Gdx.files.internal("Image/Armor/Shoulder/wizardCloakBack.png")));
+        textures.put("[Item]Iron Pauldron", new Texture(Gdx.files.internal("Image/Armor/Shoulder/iron_pauldron.png")));
 
         //Animation
         textures.put("BA1", new Texture(Gdx.files.internal("Ani/Basic Attack/frame_001.png")));
@@ -79,36 +84,35 @@ public class AssetManager {
         textures.put("BA4", new Texture(Gdx.files.internal("Ani/Basic Attack/frame_004.png")));
         textures.put("BA5", new Texture(Gdx.files.internal("Ani/Basic Attack/frame_005.png")));
 
-        textures.put("SeveredBleedSheet", new Texture(Gdx.files.internal("Ani/Effect/SeveredBleedSheet.png")));
-        textures.put("BleedSheet", new Texture(Gdx.files.internal("Ani/Effect/BleedSheet.png")));
-        textures.put("FireBallSheet", new Texture(Gdx.files.internal("Ani/Effect/FireBall.png")));
-        textures.put("DodgeSheet", new Texture(Gdx.files.internal("Ani/Effect/Dodge.png")));
-        textures.put("SelfHealSheet", new Texture(Gdx.files.internal("Ani/Effect/SelfHeal.png")));
-        textures.put("IgnitedSheet", new Texture(Gdx.files.internal("Ani/Effect/Ignited.png")));
-        textures.put("ThunderboltSheet", new Texture(Gdx.files.internal("Ani/Effect/thunderbolt.png")));
-        textures.put("IaidoSheet", new Texture(Gdx.files.internal("Ani/Effect/Iaido.png")));
-        textures.put("ReflectingSheet", new Texture(Gdx.files.internal("Ani/Effect/reflecting.png")));
-        textures.put("ReflectSheet", new Texture(Gdx.files.internal("Ani/Effect/reflect.png")));
-        textures.put("STRBuffSheet", new Texture(Gdx.files.internal("Ani/Effect/strBuffed.png")));
-        textures.put("STRUnBuffSheet", new Texture(Gdx.files.internal("Ani/Effect/strDebuffed.png")));
-        textures.put("STRBuffActivateSheet", new Texture(Gdx.files.internal("Ani/Effect/strBuffActivate.png")));
-        textures.put("ThrustSheet", new Texture(Gdx.files.internal("Ani/Effect/thrust.png")));
-        textures.put("QuickSnapSheet", new Texture(Gdx.files.internal("Ani/Effect/quickSnap.png")));
-        textures.put("ReviveSheet", new Texture(Gdx.files.internal("Ani/Effect/revive.png")));
-        textures.put("StaggeredSheet", new Texture(Gdx.files.internal("Ani/Effect/staggered.png")));
-        textures.put("PenetrateArrowSheet", new Texture(Gdx.files.internal("Ani/Effect/penetrateArrow.png")));
-        textures.put("WaitingSheet", new Texture(Gdx.files.internal("Ani/Effect/WaitingSheet.png")));
-        textures.put("BlockSheet", new Texture(Gdx.files.internal("Ani/Effect/Shielded.png")));
-        textures.put("PerfectBlockSheet", new Texture(Gdx.files.internal("Ani/Effect/PerfectBlock.png")));
+        textures.put("[Sheet]SeveredBleed", new Texture(Gdx.files.internal("Ani/Effect/SeveredBleedSheet.png")));
+        textures.put("[Sheet]Bleed", new Texture(Gdx.files.internal("Ani/Effect/BleedSheet.png")));
+        textures.put("[Sheet]FireBall", new Texture(Gdx.files.internal("Ani/Effect/FireBall.png")));
+        textures.put("[Sheet]Dodge", new Texture(Gdx.files.internal("Ani/Effect/Dodge.png")));
+        textures.put("[Sheet]SelfHeal", new Texture(Gdx.files.internal("Ani/Effect/SelfHeal.png")));
+        textures.put("[Sheet]Ignited", new Texture(Gdx.files.internal("Ani/Effect/Ignited.png")));
+        textures.put("[Sheet]Thunderbolt", new Texture(Gdx.files.internal("Ani/Effect/thunderbolt.png")));
+        textures.put("[Sheet]Iaido", new Texture(Gdx.files.internal("Ani/Effect/Iaido.png")));
+        textures.put("[Sheet]Reflecting", new Texture(Gdx.files.internal("Ani/Effect/reflecting.png")));
+        textures.put("[Sheet]Reflect", new Texture(Gdx.files.internal("Ani/Effect/reflect.png")));
+        textures.put("[Sheet]STRBuff", new Texture(Gdx.files.internal("Ani/Effect/strBuffed.png")));
+        textures.put("[Sheet]STRUnBuff", new Texture(Gdx.files.internal("Ani/Effect/strDebuffed.png")));
+        textures.put("[Sheet]STRBuffActivate", new Texture(Gdx.files.internal("Ani/Effect/strBuffActivate.png")));
+        textures.put("[Sheet]Thrust", new Texture(Gdx.files.internal("Ani/Effect/thrust.png")));
+        textures.put("[Sheet]QuickSnap", new Texture(Gdx.files.internal("Ani/Effect/quickSnap.png")));
+        textures.put("[Sheet]Revive", new Texture(Gdx.files.internal("Ani/Effect/revive.png")));
+        textures.put("[Sheet]Staggered", new Texture(Gdx.files.internal("Ani/Effect/staggered.png")));
+        textures.put("[Sheet]PenetrateArrow", new Texture(Gdx.files.internal("Ani/Effect/penetrateArrow.png")));
+        textures.put("[Sheet]Waiting", new Texture(Gdx.files.internal("Ani/Effect/WaitingSheet.png")));
+        textures.put("[Sheet]Block", new Texture(Gdx.files.internal("Ani/Effect/Shielded.png")));
+        textures.put("[Sheet]PerfectBlock", new Texture(Gdx.files.internal("Ani/Effect/PerfectBlock.png")));
 
         //Move
-        textures.put("StraightPunchSheet", new Texture(Gdx.files.internal("Ani/Move/StraightPunch.png")));
-        textures.put("SweepSheet", new Texture(Gdx.files.internal("Ani/Move/Sweep.png")));
-        textures.put("SmashSheet", new Texture(Gdx.files.internal("Ani/Move/Smash.png")));
-        textures.put("ShootingArrowSheet", new Texture(Gdx.files.internal("Ani/Move/shootingArrow.png")));
-        textures.put("FireballSheet", new Texture(Gdx.files.internal("Ani/Move/fireBallCasting.png")));
-        textures.put("ThunderboltMoveSheet", new Texture(Gdx.files.internal("Ani/Move/thunderbolt.png")));
-
+        textures.put("[Sheet]StraightPunch", new Texture(Gdx.files.internal("Ani/Move/StraightPunch.png")));
+        textures.put("[Sheet]Sweep", new Texture(Gdx.files.internal("Ani/Move/Sweep.png")));
+        textures.put("[Sheet]Smash", new Texture(Gdx.files.internal("Ani/Move/Smash.png")));
+        textures.put("[Sheet]ShootingArrow", new Texture(Gdx.files.internal("Ani/Move/shootingArrow.png")));
+        textures.put("[Sheet]Fireball", new Texture(Gdx.files.internal("Ani/Move/fireBallCasting.png")));
+        textures.put("[Sheet]ThunderboltMove", new Texture(Gdx.files.internal("Ani/Move/thunderbolt.png")));
         //UI
         textures.put("HealthGrayBar", new Texture(Gdx.files.internal("Image/UI/grayHealthBar.png")));
         textures.put("HealthBar", new Texture(Gdx.files.internal("Image/UI/healthBar.png")));
@@ -160,7 +164,8 @@ public class AssetManager {
         textures.put("[ItemIcon]Iron Leggings", new Texture(Gdx.files.internal("Image/ItemIcon/IronLeggings.png")));
         textures.put("[ItemIcon]Iron Gauntlet", new Texture(Gdx.files.internal("Image/ItemIcon/iron_gauntlet.png")));
         textures.put("[ItemIcon]Cloak", new Texture(Gdx.files.internal("Image/ItemIcon/cloak.png")));
-        textures.put("[ItemIcon]Spell Book For Beginner", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
+        textures.put("[ItemIcon]Basic Magic Knowledge Book", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
+        textures.put("[ItemIcon]Iron Pauldron", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
 
     }
 

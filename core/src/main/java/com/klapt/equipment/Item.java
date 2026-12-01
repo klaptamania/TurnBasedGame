@@ -9,13 +9,14 @@ import com.klapt.skill.Skill;
 import lombok.Getter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Getter
 public class Item implements Json.Serializable {
     public enum Position {HEAD, BODY, ARM, FEET, LEG, SHOULDER, WEAPON, NONE}
 
-    public enum Special {TALL, NORMAL}
+    public enum Special {TALL, NORMAL, SECOND, CLOAK, PROTECT}
 
     //=================Require===============//
     private int requiredCon, requiredDex, requiredInt, requiredStr, requiredWis;
@@ -27,7 +28,7 @@ public class Item implements Json.Serializable {
     private String name;
     private String type;
     private Position position;
-    private Special special;
+    private Special[] special;
 
     private transient Texture texture;
 
@@ -64,7 +65,25 @@ public class Item implements Json.Serializable {
         this.name = jsonData.getString("name", "Unknown Item");
         this.type = jsonData.getString("type", "None");
         this.position = json.readValue("position", Position.class, Position.NONE, jsonData);
-        this.special = json.readValue("special", Special.class, Special.NORMAL, jsonData);
+
+        JsonValue v = jsonData.get("special");
+        if (v != null && v.isString()) {
+            Special single = json.readValue(Special.class, v);
+            this.special = single == Special.NORMAL
+                ? new Special[]{Special.NORMAL}
+                : new Special[]{Special.NORMAL, single};
+        }else{
+            Special[] read = json.readValue("special", Special[].class, new Special[]{Special.NORMAL}, jsonData);
+
+            if (!Arrays.asList(read).contains(Special.NORMAL)) {
+                Special[] withNormal = new Special[read.length + 1];
+                withNormal[0] = Special.NORMAL;
+                System.arraycopy(read, 0, withNormal, 1, read.length);
+                this.special = withNormal;
+            } else {
+                this.special = read;
+            }
+        }
 
         this.requiredCon = jsonData.getInt("requiredCon", 0);
         this.requiredDex = jsonData.getInt("requiredDex", 0);
@@ -111,10 +130,19 @@ public class Item implements Json.Serializable {
             this.activeMovePath = new String[5];
         }
 
-        this.texture = Main.getAm().getTexture(this.name);
+        this.texture = Main.getAm().getTexture("[Item]" + this.name);
     }
 
     public boolean haveActiveSkill() {
         return !activeSkill.isEmpty();
+    }
+
+    public boolean hasSpecial(Item.Special find){
+        for(var sp : this.getSpecial()){
+            if(sp == find){
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -6,5 +6,6 @@
   "physicalDef": 5,
   "poise":  10,
   "magicalDef": 0,
-  "position": "BODY"
+  "position": "BODY",
+  "special": "PROTECT"
 }

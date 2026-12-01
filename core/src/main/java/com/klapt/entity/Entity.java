@@ -57,6 +57,8 @@ public class Entity implements Gacha {
 
     //================Equipment=================//
     Item weapon;
+
+    Item[] insideArmor = new Item[6];
     Item[] armor = new Item[6];
 
     //=================Skill====================//
@@ -342,7 +344,7 @@ public class Entity implements Gacha {
         }
 
         if (textureName != null && !textureName.isEmpty()) {
-            entityTexture = new EntityTexture(textureName, weapon != null ? weapon.getName() : "", armor);
+            entityTexture = new EntityTexture(textureName, weapon != null ? "[Item]" + weapon.getName() : "", armor);
         }
     }
 
@@ -500,6 +502,7 @@ public class Entity implements Gacha {
         copy.entityTexture = this.entityTexture;
         copy.weapon = this.weapon;
         copy.armor = this.armor != null ? this.armor.clone() : null;
+        copy.insideArmor = this.insideArmor != null ? this.insideArmor.clone() : null;
 
         // Skills & Statuses
         copy.passive = this.passive;

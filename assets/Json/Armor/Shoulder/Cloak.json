@@ -6,5 +6,6 @@
   "physicalDef": 1,
   "poise":  5,
   "magicalDef": 10,
-  "position": "SHOULDER"
+  "position": "SHOULDER",
+  "special": ["SECOND", "CLOAK"]
 }

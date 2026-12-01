@@ -1,0 +1,10 @@
+{
+  "name": "Iron Pauldron",
+  "requiredCon": 0,
+  "requiredDex": 0,
+  "requiredInt": 0,
+  "physicalDef": 1,
+  "poise":  2,
+  "magicalDef": 0,
+  "position": "SHOULDER"
+}

@@ -6,5 +6,6 @@
   "physicalDef": 3,
   "magicalDef": 0,
   "poise":  5,
-  "position": "ARM"
+  "position": "ARM",
+  "special": "PROTECT"
 }

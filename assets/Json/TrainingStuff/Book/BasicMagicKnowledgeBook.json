@@ -1,0 +1,7 @@
+{
+  "name": "Basic Magic Knowledge Book",
+  "requiredInt": 2,
+  "type": "SkillBook",
+  "position": "NONE",
+  "intScale": "Know how to train intelligence"
+}

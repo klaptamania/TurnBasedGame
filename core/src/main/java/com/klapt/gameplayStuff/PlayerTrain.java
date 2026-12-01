@@ -3,14 +3,12 @@ package com.klapt.gameplayStuff;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityBehavior;
 import com.klapt.entity.EntityTexture;
@@ -25,6 +23,8 @@ import com.klapt.rendering.EntityRenderer;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.Pattern;
 import lombok.Setter;
+
+import java.util.Arrays;
 
 public class PlayerTrain{
     //Out
@@ -51,7 +51,7 @@ public class PlayerTrain{
 
     //Inventory
     Table itemInvenTable, equipment;
-    Stack characterStack;
+    Group characterGroup;
 
     //Shop
 
@@ -131,8 +131,8 @@ public class PlayerTrain{
 
     private Table createInventoryPanel(){
         Table panel = createSmallTable("InventoryTable");
-        characterStack = EntityRenderer.getAllTexture(trainee);
-        panel.add(characterStack).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-30);
+        characterGroup = EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2);
+        panel.add(characterGroup).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-50);
         equipment = new Table();
         panel.add(equipment).row();
 
@@ -155,12 +155,12 @@ public class PlayerTrain{
     private void refresh(){
         // ============= Inventory ============ //
         // Stack
-        characterStack.clearChildren();
-        characterStack.add(EntityRenderer.getAllTexture(trainee));
+        characterGroup.clearChildren();
+        characterGroup.addActor(EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2));
         if(trainingTable != null){
-            Stack stack = trainingTable.findActor("Entity");
-            stack.clearChildren();
-            stack.add(EntityRenderer.getAllTexture(trainee));
+            Group gr = trainingTable.findActor("Entity");
+            gr.clearChildren();
+            gr.addActor(EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2));
         }
         // Equipment
         equipment.clearChildren();
@@ -169,24 +169,75 @@ public class PlayerTrain{
         weaponStack.add(new Image(Main.getAm().getTexture("[Button]NonEquip")));
         weaponStack.add(createEquipSlot(trainee.getWeapon()));
 
-        equipment.add(weaponStack).size(44f, 44f).pad(4f);
-        Table microTable = new Table();
-        microTable.defaults().size(44f, 44f).pad(4f);
-        int col = 0;
-        Item[] armors = trainee.getArmor();
-        if (armors != null) {
-            for (Item armor : armors) {
+
+        // Inside
+        Table equipA = new Table();
+        equipA.defaults().size(32, 32).pad(4f);
+
+        Table microTableA = new Table();
+        microTableA.defaults().size(32, 32).pad(4f);
+
+        Item[] inside = trainee.getInsideArmor();
+        if (inside != null) {
+            for (int i = 0; i < inside.length; i++) {
+                Item armor = inside[i];
                 Stack armorStack = new Stack();
+
                 armorStack.add(new Image(Main.getAm().getTexture("[Button]NonEquip")));
                 armorStack.add(createEquipSlot(armor));
-                var cell = microTable.add(armorStack);
-                col++;
-                if (col >= 2) {
-                    col = 0;
-                    cell.row();
+
+                Item.Position pos = null;
+                if(armor != null) pos = armor.getPosition();
+                else{
+                    if(i == 2) pos = Item.Position.SHOULDER;
+                    if(i == 3) pos = Item.Position.ARM;
+                }
+
+                if(pos == Item.Position.SHOULDER || pos == Item.Position.ARM){
+                    equipA.add(armorStack).row();
+                }else{
+                    microTableA.add(armorStack).row();
                 }
             }
         }
+        equipA.add().size(32, 32).pad(4f);
+
+
+        //Armor
+        Table equip = new Table();
+        equip.defaults().size(32, 32).pad(4f);
+
+        Table microTable = new Table();
+        microTable.defaults().size(32, 32).pad(4f);
+
+        Item[] armors = trainee.getArmor();
+        if (armors != null) {
+            for (int i = 0; i < armors.length; i++) {
+                Item armor = armors[i];
+                Stack armorStack = new Stack();
+
+                armorStack.add(new Image(Main.getAm().getTexture("[Button]NonEquip")));
+                armorStack.add(createEquipSlot(armor));
+
+                Item.Position pos = null;
+                if(armor != null) pos = armor.getPosition();
+                else{
+                    if(i == 2) pos = Item.Position.SHOULDER;
+                    if(i == 3) pos = Item.Position.ARM;
+                }
+
+                if(pos == Item.Position.SHOULDER || pos == Item.Position.ARM){
+                    equip.add(armorStack).row();
+                }else{
+                    microTable.add(armorStack).row();
+                }
+            }
+        }
+        equip.add(weaponStack).size(32, 32).pad(4f);
+
+        equipment.add(equipA);
+        equipment.add(microTableA).padRight(15f);
+        equipment.add(equip);
         equipment.add(microTable);
 
         // Scroll
@@ -217,9 +268,13 @@ public class PlayerTrain{
         }
 
         // ================== Training ==================== //
-        if(skillTraining == null || trainee.getWeapon() == null) return;
+        if(skillTraining == null) return;
+
         skillTraining.clearChildren();
 
+        createBookBar();
+
+        if(trainee.getWeapon() == null) return;
         for(Skill s : trainee.getWeapon().getActiveSkill()){
             if(!((Player)trainee).getMoveLearned().containsKey(s.getName())){
                 String textureName = "[Icon]" + s.getName();
@@ -229,7 +284,8 @@ public class PlayerTrain{
                 Table infoGroup = new Table();
                 infoGroup.setTouchable(Touchable.enabled);
                 infoGroup.add(moveImage).size(32,32).padRight(10);
-                infoGroup.add(stats).size(64, 32);
+                infoGroup.left();
+                infoGroup.add(stats).width(190).height(32).left();
 
                 String detailText = String.format("CD: %.2fs\nCastSpeed: %.2fs\nCastHalf: %.2fs\nRecover: %.2fs", s.getCooldown(), s.getSkillCastSpeed(), s.getSkillCastNeed(), s.getSkillRecoverTime());
                 String scaleText = (s.getScale() != null && s.getScale().length > 0) ? "--SCALE--\n" + String.join("\n", s.getScale()): "--SCALE--";
@@ -263,8 +319,8 @@ public class PlayerTrain{
                     }
                 });
 
-                skillTraining.add(infoGroup).padRight(75);
-                skillTraining.add(learnedButton).row();
+                skillTraining.add(infoGroup).size(232,32).padRight(16);
+                skillTraining.add(learnedButton).size(32,32).row();
             }
         }
     }
@@ -292,6 +348,17 @@ public class PlayerTrain{
         return btn;
     }
 
+    private boolean removeFrom(Item[] arr, Item i) {
+        if (arr == null) return false;
+        for (int idx = 0; idx < arr.length; idx++) {
+            if (arr[idx] == i) {
+                arr[idx] = null;
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void unequip(Item i){
         if(i == null) return;
 
@@ -306,15 +373,10 @@ public class PlayerTrain{
                 }
             }
         } else {
-            Item[] armors = trainee.getArmor();
+            boolean isInsideArmor = Arrays.asList(i.getSpecial()).contains(Item.Special.SECOND);
+            Item[] armors = isInsideArmor ? trainee.getInsideArmor() : trainee.getArmor();
             if (armors != null) {
-                for (int idx = 0; idx < armors.length; idx++) {
-                    if (armors[idx] == i) {
-                        armors[idx] = null;
-                        removed = true;
-                        break;
-                    }
-                }
+                removed = removeFrom(trainee.getInsideArmor(), i) || removeFrom(trainee.getArmor(), i);
             }
         }
         if (removed) {
@@ -327,7 +389,10 @@ public class PlayerTrain{
     private void equip(Item i){
         if(i == null) return;
 
-        if (i.getPosition() == Item.Position.WEAPON) {
+        Item[] insideArmor = trainee.getInsideArmor();
+        Item[] outsideArmor = trainee.getArmor();
+
+        if (i.getPosition() == Item.Position.WEAPON) { // Weapon
             if (trainee.getWeapon() != null) {
                 ((Player) trainee).getInventory().add(trainee.getWeapon());
             }
@@ -337,7 +402,8 @@ public class PlayerTrain{
                 trainee.addMove("Sweep");
             }
         }
-        else{
+        else{                                          // Armor
+            //Get Armor Index
             int index = switch(i.getPosition()){
                 case HEAD -> 0;
                 case BODY -> 1;
@@ -349,12 +415,28 @@ public class PlayerTrain{
             };
 
             if(index == -1) return;
+            //Check if inside or outside
+            boolean isInsideArmor = i.hasSpecial(Item.Special.SECOND);
 
-            Item[] armor = trainee.getArmor();
-            if (armor[index] != null) {
-                ((Player) trainee).getInventory().add(armor[index]);
+            //If there's a item in that index
+            if(isInsideArmor){
+                if(outsideArmor[index] != null && insideArmor[index] != null){
+                    //Take that item out
+                    ((Player)trainee).getInventory().add(insideArmor[index]);
+                }
+            }else{
+                if(outsideArmor[index] != null) ((Player)trainee).getInventory().add(outsideArmor[index]);
             }
-            trainee.getArmor()[index] = i;
+
+            //Equip
+            if(isInsideArmor){
+                if(outsideArmor[index] == null){
+                    outsideArmor[index] = i;
+                }else{
+                    insideArmor[index] = i;
+                }
+            }
+            else outsideArmor[index] = i;
         }
 
         ((Player) trainee).getInventory().remove(i);
@@ -496,14 +578,13 @@ public class PlayerTrain{
 
             String root = isWeapon ? "Weapon" : "Armor";
 
-            if(type.contentEquals("SkillBook")){
+            if(type.contentEquals("Book")){
                 root = "TrainingStuff/";
             }
 
             ((Player)trainee).getInventory().add(Main.json.fromJson(Item.class, Gdx.files.internal("Json/" + root + "/" + type + "/" + name + ".json")));
             currentG.setText("Current Gold: " + ((Player) trainee).getGold());
             refresh();
-            addTrainingStuff();
         }
     }
 
@@ -545,7 +626,7 @@ public class PlayerTrain{
     }
 
     private void addTrainingStuff(){
-        if(((Player)trainee).hasItem("Spell Book For Beginner") && lesson[3] == null){
+        if(((Player)trainee).getLessonLearned().containsKey("Basic Magic Knowledge Book") && lesson[3] == null){
             int index = 0;
             for(int i = 0; i < 5; i++){
                 if(stuffs[i] == null) {
@@ -584,13 +665,67 @@ public class PlayerTrain{
             }
         }
     }
+
+    private void createBookBar(){
+        if(!((Player)trainee).getLessonLearned().containsKey("Basic Magic Knowledge Book") && ((Player)trainee).hasItem("Basic Magic Knowledge Book") && skillTraining.findActor("Basic Magic Knowledge Book") == null){
+            createBookLearned("Basic Magic Knowledge Book");
+        }
+    }
+
+    private void createBookLearned(String str){
+        String textureName = "[ItemIcon]" + str;
+        Image moveImage = new Image(Main.getAm().getTexture(textureName));
+        Label stats = new Label(str, Main.getAm().getSkin());
+
+        Table infoGroup = new Table();
+        infoGroup.setName("str");
+        infoGroup.setTouchable(Touchable.enabled);
+        infoGroup.add(moveImage).size(32,32).padRight(10);
+        infoGroup.left();
+        infoGroup.add(stats).width(190).height(32).left();
+        String name = str;
+        if (name != null) {
+            name = name.replace(" ", "");
+        }
+        Item borrow = Main.json.fromJson(Item.class, Gdx.files.internal("Json/TrainingStuff/Book/" + name + ".json"));
+        String detail = borrow.getIntScale();
+
+        infoGroup.addListener(new ClickListener(){
+            @Override
+            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                moveInfo[0].setText(detail);
+                moveInfo[0].setVisible(true);
+            }
+
+            @Override
+            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+                moveInfo[0].setVisible(false);
+            }
+        });
+
+        Button learn = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Added"))));
+        learn.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                ((Player)trainee).getLessonLearned().put(str, true);
+                addTrainingStuff();
+                refresh();
+                infoGroup.remove();
+                learn.remove();
+                updateProcess(borrow.getRequiredInt());
+            }
+        });
+
+        skillTraining.add(infoGroup).size(232,32).padRight(16);
+        skillTraining.add(learn).size(32,32).row();
+    }
     private Table createTrainingPanel() {
         Table panel = createSmallTable("TrainingTable");
 
         //Table settings
-        Stack stacked = EntityRenderer.getAllTexture(trainee);
-        stacked.setName("Entity");
-        panel.add(stacked).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-30);
+        Group gr = EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2);
+        gr.setName("Entity");
+        panel.add(gr).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-30);
 
         Table tempLabelTable = new Table();
         tempLabelTable.setName("TempLabelTable");
@@ -615,31 +750,31 @@ public class PlayerTrain{
             }
         }
 
-        tempLabelTable.setSize(150,150);
-        panel.add(tempLabelTable).padLeft(20).top().row();
+            tempLabelTable.setSize(150,150);
+            panel.add(tempLabelTable).padLeft(20).top().row();
 
-        skillTraining = createSmallTable("SkillTraining");
-        skillTraining.setVisible(true);
-        skillTraining.defaults().align(Align.left).size(32,32);
+            skillTraining = createSmallTable("SkillTraining");
+            skillTraining.setVisible(true);
+            skillTraining.defaults().align(Align.left).size(32,32).padBottom(10);
 
-        refresh();
+            refresh();
+            skillTraining.pad(10,10,10,10);
+            skillTraining.align(Align.topLeft);
+            ScrollPane scrollPane = new ScrollPane(skillTraining, Main.getAm().getSkin());
+            scrollPane.setScrollingDisabled(true, false);
+            scrollPane.setFadeScrollBars(false);
+            scrollPane.setOverscroll(false, false);
 
-        ScrollPane scrollPane = new ScrollPane(skillTraining, Main.getAm().getSkin());
-        scrollPane.setScrollingDisabled(true, false);
-        scrollPane.setFadeScrollBars(false);
-        scrollPane.setOverscroll(false, false);
+            panel.add(scrollPane).expandX().size(300,128).colspan(2).row();
 
-        panel.add(scrollPane).expandX().size(300,128).colspan(2).row();
-
-
-        for(int i = 0; i < moveInfo.length;i ++){
-            moveInfo[i] = new Label("", Main.getAm().getSkin());
-            moveInfo[i].setWrap(true);
-            moveInfo[i].setVisible(false);
-        }
-        panel.add(moveInfo[0]).size(300,64).colspan(2).top().right().align(Align.left).row();
-        panel.add(moveInfo[1]).width(150).align(Align.topLeft);
-        panel.add(moveInfo[2]).width(150).align(Align.left).top();
+            for(int i = 0; i < moveInfo.length;i ++){
+                moveInfo[i] = new Label("", Main.getAm().getSkin());
+                moveInfo[i].setWrap(true);
+                moveInfo[i].setVisible(false);
+            }
+            panel.add(moveInfo[0]).size(300,64).colspan(2).top().right().align(Align.left).row();
+            panel.add(moveInfo[1]).width(150).align(Align.topLeft);
+            panel.add(moveInfo[2]).width(150).align(Align.left).top();
 
         return panel;
     }
@@ -736,12 +871,16 @@ public class PlayerTrain{
         }
         System.out.printf("%d %d %d %d %d\n", trainee.getCon(), trainee.getDex(), trainee.getWis(), trainee.getStr(), trainee.getIntel());
         updateProcess(stuff.getDecrease());
-        trainingTable.setVisible(false);
     }
 
     private void updateProcess(int amount){
         process -= amount;
         processLabel.setText("Process: " +  process);
+        trainingTable.setVisible(false);
+        adventureTable.setVisible(false);
+        shopTable.setVisible(false);
+        inventoryTable.setVisible(false);
+        textureIndex = 0;
     }
 
     private void turnDown(int type){

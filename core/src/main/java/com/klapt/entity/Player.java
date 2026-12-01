@@ -2,6 +2,7 @@ package com.klapt.entity;
 
 import com.klapt.equipment.Item;
 import com.klapt.skill.Skill;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,20 +11,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Getter
+@Setter
 public class Player extends Entity{
-    @Getter
-    @Setter
     String town;
     boolean noble;
-    @Getter
-    @Setter
-    List<Item> inventory = new ArrayList<>();
-    @Getter
-    @Setter
     int gold;
 
-    @Getter
+    @Setter(AccessLevel.NONE)
+    List<Item> inventory = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
     Map<String, Boolean> moveLearned = new HashMap<>();
+    @Setter(AccessLevel.NONE)
+    Map<String, Boolean> lessonLearned = new HashMap<>();
 
     public Player(){
         super();
@@ -204,6 +204,7 @@ public class Player extends Entity{
         copy.entityTexture = this.entityTexture;
         copy.weapon = this.weapon;
         copy.armor = this.armor != null ? this.armor.clone() : null;
+        copy.insideArmor = this.insideArmor != null ? this.insideArmor.clone() : null;
 
         // Skills & Statuses
         copy.passive = this.passive;

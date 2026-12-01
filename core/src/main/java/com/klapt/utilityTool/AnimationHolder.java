@@ -12,35 +12,35 @@ public class AnimationHolder {
     // Constructor
     public static void loadAllAnimations() {
         // Load Bleed Animation
-        container.put("BLEED", new Animation<>(frameDuration, loadFrames("BleedSheet")));
-        container.put("SEVERED_BLEED", new Animation<>(frameDuration, loadFrames("SeveredBleedSheet")));
-        container.put("FIRE_BALL", new Animation<>(frameDuration, loadFrames("FireBallSheet")));
-        container.put("DODGE", new Animation<>(frameDuration, loadFrames("DodgeSheet")));
-        container.put("SELF_HEAL", new Animation<>(frameDuration, loadFrames("SelfHealSheet")));
-        container.put("IGNITED", new Animation<>(frameDuration, loadFrames("IgnitedSheet")));
-        container.put("THUNDERBOLT", new Animation<>(frameDuration, loadFrames("ThunderboltSheet")));
-        container.put("IAIDO", new Animation<>(frameDuration, loadFrames("IaidoSheet")));
-        container.put("REFLECTING", new Animation<>(frameDuration, loadFrames("ReflectingSheet")));
-        container.put("REFLECT", new Animation<>(frameDuration, loadFrames("ReflectSheet")));
-        container.put("STR_BUFF", new Animation<>(frameDuration, loadFrames("STRBuffSheet")));
-        container.put("STR_UN_BUFF", new Animation<>(frameDuration, loadFrames("STRUnBuffSheet")));
-        container.put("STR_BUFF_ACTIVATE", new Animation<>(frameDuration, loadFrames("STRBuffActivateSheet")));
-        container.put("THRUST", new Animation<>(frameDuration, loadFrames("ThrustSheet")));
-        container.put("QUICK_SNAP", new Animation<>(frameDuration, loadFrames("QuickSnapSheet")));
-        container.put("REVIVE", new Animation<>(frameDuration, loadFrames("ReviveSheet")));
-        container.put("STAGGERED", new Animation<>(frameDuration, loadFrames("StaggeredSheet")));
-        container.put("PENETRATE_ARROW", new Animation<>(frameDuration, loadFrames("PenetrateArrowSheet")));
-        container.put("PERFECT_BLOCK", new Animation<>(frameDuration, loadFrames("PerfectBlockSheet")));
+        container.put("BLEED", new Animation<>(frameDuration, loadFrames("[Sheet]Bleed")));
+        container.put("SEVERED_BLEED", new Animation<>(frameDuration, loadFrames("[Sheet]SeveredBleed")));
+        container.put("FIRE_BALL", new Animation<>(frameDuration, loadFrames("[Sheet]FireBall")));
+        container.put("DODGE", new Animation<>(frameDuration, loadFrames("[Sheet]Dodge")));
+        container.put("SELF_HEAL", new Animation<>(frameDuration, loadFrames("[Sheet]SelfHeal")));
+        container.put("IGNITED", new Animation<>(frameDuration, loadFrames("[Sheet]Ignited")));
+        container.put("THUNDERBOLT", new Animation<>(frameDuration, loadFrames("[Sheet]Thunderbolt")));
+        container.put("IAIDO", new Animation<>(frameDuration, loadFrames("[Sheet]Iaido")));
+        container.put("REFLECTING", new Animation<>(frameDuration, loadFrames("[Sheet]Reflecting")));
+        container.put("REFLECT", new Animation<>(frameDuration, loadFrames("[Sheet]Reflect")));
+        container.put("STR_BUFF", new Animation<>(frameDuration, loadFrames("[Sheet]STRBuff")));
+        container.put("STR_UN_BUFF", new Animation<>(frameDuration, loadFrames("[Sheet]STRUnBuff")));
+        container.put("STR_BUFF_ACTIVATE", new Animation<>(frameDuration, loadFrames("[Sheet]STRBuffActivate")));
+        container.put("THRUST", new Animation<>(frameDuration, loadFrames("[Sheet]Thrust")));
+        container.put("QUICK_SNAP", new Animation<>(frameDuration, loadFrames("[Sheet]QuickSnap")));
+        container.put("REVIVE", new Animation<>(frameDuration, loadFrames("[Sheet]Revive")));
+        container.put("STAGGERED", new Animation<>(frameDuration, loadFrames("[Sheet]Staggered")));
+        container.put("PENETRATE_ARROW", new Animation<>(frameDuration, loadFrames("[Sheet]PenetrateArrow")));
+        container.put("PERFECT_BLOCK", new Animation<>(frameDuration, loadFrames("[Sheet]PerfectBlock")));
 
-        //MOVE
-        container.put("Straight Punch", new Animation<>(frameDuration, loadFrames("StraightPunchSheet")));
-        container.put("Sweep", new Animation<>(frameDuration, loadFrames("SweepSheet")));
-        container.put("Smash", new Animation<>(frameDuration, loadFrames("SmashSheet")));
-        container.put("Shooting Arrow", new Animation<>(frameDuration, loadFrames("ShootingArrowSheet")));
-        container.put("Waiting", new Animation<>(frameDuration, loadFrames("WaitingSheet")));
-        container.put("Block", new Animation<>(frameDuration, loadFrames("BlockSheet")));
-        container.put("Fireball", new Animation<>(frameDuration, loadFrames("FireballSheet")));
-        container.put("Thunderbolt", new Animation<>(frameDuration, loadFrames("ThunderboltMoveSheet")));
+//MOVE
+        container.put("Straight Punch", new Animation<>(frameDuration, loadFrames("[Sheet]StraightPunch")));
+        container.put("Sweep", new Animation<>(frameDuration, loadFrames("[Sheet]Sweep")));
+        container.put("Smash", new Animation<>(frameDuration, loadFrames("[Sheet]Smash")));
+        container.put("Shooting Arrow", new Animation<>(frameDuration, loadFrames("[Sheet]ShootingArrow")));
+        container.put("Waiting", new Animation<>(frameDuration, loadFrames("[Sheet]Waiting")));
+        container.put("Block", new Animation<>(frameDuration, loadFrames("[Sheet]Block")));
+        container.put("Fireball", new Animation<>(frameDuration, loadFrames("[Sheet]Fireball")));
+        container.put("Thunderbolt", new Animation<>(frameDuration, loadFrames("[Sheet]ThunderboltMove")));
     }
 
     public static Animation<TextureRegion> get(String key) {
