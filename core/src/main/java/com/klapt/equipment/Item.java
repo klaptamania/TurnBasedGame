@@ -16,7 +16,7 @@ import java.util.List;
 public class Item implements Json.Serializable {
     public enum Position {HEAD, BODY, ARM, FEET, LEG, SHOULDER, WEAPON, NONE}
 
-    public enum Special {TALL, NORMAL, SECOND, CLOAK, PROTECT}
+    public enum Special {TALL, NORMAL, SECOND, CLOAK, PROTECT, CRAP, ATTACK, MAGIC}
 
     //=================Require===============//
     private int requiredCon, requiredDex, requiredInt, requiredStr, requiredWis;

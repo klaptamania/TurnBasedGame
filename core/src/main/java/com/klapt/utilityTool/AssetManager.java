@@ -3,9 +3,12 @@ package com.klapt.utilityTool;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import lombok.Getter;
 
 import java.util.HashMap;
@@ -14,6 +17,9 @@ public class AssetManager {
     HashMap<String, Texture> textures = new HashMap<>();
     @Getter
     Skin skin = new Skin(Gdx.files.internal("uiskin.json"));
+    @Getter
+    ScrollPane.ScrollPaneStyle scrollPaneStyle;
+
     String VIETNAMESE_CHARS = FreeTypeFontGenerator.DEFAULT_CHARS
         + "“”‘’—–…•«»°×÷©™"
         + "aáàảãạăắằẳẵặâấầẩẫậeéèẻẽẹêếềểễệiíìỉĩịoóòỏõọôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹỵđ"
@@ -25,6 +31,14 @@ public class AssetManager {
         getAllTexture();
 
         loadFont();
+        loadScrollStyle();
+    }
+
+    private void loadScrollStyle(){
+        scrollPaneStyle = new ScrollPane.ScrollPaneStyle();
+        scrollPaneStyle.vScrollKnob = new TextureRegionDrawable(new TextureRegion(getTexture("[Button]ScrollKnob")));
+        scrollPaneStyle.vScrollKnob.setMinWidth(12);
+        scrollPaneStyle.vScroll = new TextureRegionDrawable(new TextureRegion(getTexture("[Button]Scroll")));
     }
 
     private void loadFont() {
@@ -50,6 +64,10 @@ public class AssetManager {
 
         textures.put("[BG]Edgarth", new Texture(Gdx.files.internal("Background/Edgarth.png")));
         textures.put("[UI]Training", new Texture(Gdx.files.internal("Background/TrainImage.png")));
+
+        textures.put("[UI]TrainingBackground", new Texture(Gdx.files.internal("Background/trainingUIBackground.png")));
+        textures.put("[UI]InventoryBackground", new Texture(Gdx.files.internal("Background/inventoryUIBackground.png")));
+        textures.put("[UI]ShopBackground", new Texture(Gdx.files.internal("Background/shopUIBackground.png")));
 //Item
         textures.put("[Item]Straight Sword", new Texture(Gdx.files.internal("Image/Weapon/Medium/straightSword.png")));
         textures.put("[Item]Wooden Staff", new Texture(Gdx.files.internal("Image/Weapon/Super Light/woodenStaff.png")));
@@ -61,14 +79,21 @@ public class AssetManager {
 
 //Armor
         textures.put("[Item]Wizard Hat", new Texture(Gdx.files.internal("Image/Armor/Head/wizardHat.png")));
+
         textures.put("[Item]Iron Chestplate", new Texture(Gdx.files.internal("Image/Armor/Body/iron_chestplate.png")));
         textures.put("[Item]Iron Chestplate Dwarf", new Texture(Gdx.files.internal("Image/Armor/Body/iron_chestplateDwarf.png")));
+
         textures.put("[Item]Iron Leggings", new Texture(Gdx.files.internal("Image/Armor/Leg/iron_leggings.png")));
         textures.put("[Item]Iron Leggings Dwarf", new Texture(Gdx.files.internal("Image/Armor/Leg/ironLeggingsDwarf.png")));
+
         textures.put("[Item]Iron Helm", new Texture(Gdx.files.internal("Image/Armor/Head/iron_helm.png")));
+        textures.put("[Item]Square Helmet", new Texture(Gdx.files.internal("Image/Armor/Head/SquareHelmet.png")));
+
         textures.put("[Item]Iron Boots", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBoots.png")));
         textures.put("[Item]Iron Boots Dwarf", new Texture(Gdx.files.internal("Image/Armor/Feet/ironBootsDwarf.png")));
+
         textures.put("[Item]Iron Gauntlet", new Texture(Gdx.files.internal("Image/Armor/Arm/iron_gauntlet.png")));
+
         textures.put("[Item]Cloak", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloak.png")));
         textures.put("[Item]Cloak Dwarf", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakDwarf.png")));
         textures.put("[Item]Cloak Back", new Texture(Gdx.files.internal("Image/Armor/Shoulder/cloakBack.png")));
@@ -138,10 +163,27 @@ public class AssetManager {
         textures.put("[Button]Train", new Texture(Gdx.files.internal("Image/UI/Button/trainButton.png")));
         textures.put("[Button]Inventory", new Texture(Gdx.files.internal("Image/UI/Button/inventoryButton.png")));
         textures.put("[Button]Added", new Texture(Gdx.files.internal("Image/UI/Button/addedButton.png")));
+
+        textures.put("[Button]Lower", new Texture(Gdx.files.internal("Image/UI/Button/lowerButton.png")));
+        textures.put("[Button]Higher", new Texture(Gdx.files.internal("Image/UI/Button/higherButton.png")));
+
+        textures.put("[Button]Back", new Texture(Gdx.files.internal("Image/UI/Button/backButton.png")));
+        textures.put("[Button]Sell", new Texture(Gdx.files.internal("Image/UI/Button/sellButton.png")));
+        textures.put("[Button]Buy", new Texture(Gdx.files.internal("Image/UI/Button/buyButton.png")));
+
+        textures.put("[Button]ConfirmSell", new Texture(Gdx.files.internal("Image/UI/Button/confirmSell.png")));
+
         textures.put("[Button]Shop", new Texture(Gdx.files.internal("Image/UI/Button/shopButton.png")));
+        textures.put("[Button]MagicShop", new Texture(Gdx.files.internal("Image/UI/Button/magicShopButton.png")));
+        textures.put("[Button]Blacksmith", new Texture(Gdx.files.internal("Image/UI/Button/blacksmithButton.png")));
+        textures.put("[Button]Mart", new Texture(Gdx.files.internal("Image/UI/Button/martButton.png")));
+
         textures.put("[Button]Adventure", new Texture(Gdx.files.internal("Image/UI/Button/adventurebuttn.png")));
 
         textures.put("[Button]NonEquip", new Texture(Gdx.files.internal("Image/UI/Icon/NonEquipIcon.png")));
+
+        textures.put("[Button]ScrollKnob", new Texture(Gdx.files.internal("Image/UI/Button/scrollknob.png")));
+        textures.put("[Button]Scroll", new Texture(Gdx.files.internal("Image/UI/Button/scroll.png")));
 
         //Dialogue
         textures.put("[Prologue]First", new Texture(Gdx.files.internal("Image/Dialogue/godEx.png")));
@@ -166,6 +208,7 @@ public class AssetManager {
         textures.put("[ItemIcon]Cloak", new Texture(Gdx.files.internal("Image/ItemIcon/cloak.png")));
         textures.put("[ItemIcon]Basic Magic Knowledge Book", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
         textures.put("[ItemIcon]Iron Pauldron", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
+        textures.put("[ItemIcon]Square Helmet", new Texture(Gdx.files.internal("Image/ItemIcon/spellBookForBeginner.png")));
 
     }
 

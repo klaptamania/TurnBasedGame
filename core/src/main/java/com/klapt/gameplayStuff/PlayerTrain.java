@@ -3,12 +3,12 @@ package com.klapt.gameplayStuff;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Array;
 import com.klapt.entity.Entity;
 import com.klapt.entity.EntityBehavior;
 import com.klapt.entity.EntityTexture;
@@ -25,6 +25,7 @@ import com.klapt.utilityTool.Pattern;
 import lombok.Setter;
 
 import java.util.Arrays;
+import java.util.HashMap;
 
 public class PlayerTrain{
     //Out
@@ -43,7 +44,7 @@ public class PlayerTrain{
     Label[] statsLabel = new Label[5];
     String[] statsString = new String[5];
     Button[] lesson = new Button[5];
-    Texture[] bgTexture = new Texture[2];
+    Texture[] bgTexture = new Texture[5];
     int textureIndex = 0;
 
     Table skillTraining;
@@ -54,7 +55,9 @@ public class PlayerTrain{
     Group characterGroup;
 
     //Shop
-
+    Table sell, sellPanel, shopInventory, currentPanel = new Table();
+    HashMap<String, Integer> allItemPrice;
+    HashMap<String, Integer> itemChosen = new HashMap<>();
     //Adventure
     Button[] adventureButton = new Button[3];
 
@@ -71,6 +74,11 @@ public class PlayerTrain{
 
         bgTexture[0] = Main.getAm().getTexture("[BG]Edgarth");
         bgTexture[1] = Main.getAm().getTexture("[UI]Training");
+        bgTexture[2] = Main.getAm().getTexture("[UI]TrainingBackground");
+        bgTexture[3] = Main.getAm().getTexture("[UI]InventoryBackground");
+        bgTexture[4] = Main.getAm().getTexture("[UI]ShopBackground");
+
+        allItemPrice = Main.json.fromJson(Pattern.ItemPrice.class, Gdx.files.internal("Json/TrainingStuff/Pattern/ShopSellPrice.json")).getPrice();
 
         createTrainingStuff();
         uiBuild();
@@ -132,7 +140,7 @@ public class PlayerTrain{
     private Table createInventoryPanel(){
         Table panel = createSmallTable("InventoryTable");
         characterGroup = EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2);
-        panel.add(characterGroup).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-50);
+        panel.add(characterGroup).size(GameScreen.imageTile * 2,GameScreen.imageTile * 2).padLeft(-25);
         equipment = new Table();
         panel.add(equipment).row();
 
@@ -142,25 +150,23 @@ public class PlayerTrain{
 
         refresh();
 
-        ScrollPane scrollPane = new ScrollPane(itemInvenTable, Main.getAm().getSkin());
-        scrollPane.setScrollingDisabled(true, false);
-        scrollPane.setFadeScrollBars(false);
-        scrollPane.setOverscroll(false, false);
+        ScrollPane scrollPane = createScrollPane(itemInvenTable, "itemInventory");
+        scrollPane.setVisible(true);
 
         panel.add(scrollPane).size(300,200).expandX().expandY().colspan(2);
 
         return panel;
     }
 
-    private void refresh(){
+    private void refresh() {
         // ============= Inventory ============ //
         // Stack
         characterGroup.clearChildren();
-        characterGroup.addActor(EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2));
-        if(trainingTable != null){
+        characterGroup.addActor(EntityRenderer.getAllTexture(trainee, GameScreen.imageTile * 2, GameScreen.imageTile * 2));
+        if (trainingTable != null) {
             Group gr = trainingTable.findActor("Entity");
             gr.clearChildren();
-            gr.addActor(EntityRenderer.getAllTexture(trainee,GameScreen.imageTile * 2,GameScreen.imageTile * 2));
+            gr.addActor(EntityRenderer.getAllTexture(trainee, GameScreen.imageTile * 2, GameScreen.imageTile * 2));
         }
         // Equipment
         equipment.clearChildren();
@@ -187,15 +193,15 @@ public class PlayerTrain{
                 armorStack.add(createEquipSlot(armor));
 
                 Item.Position pos = null;
-                if(armor != null) pos = armor.getPosition();
-                else{
-                    if(i == 2) pos = Item.Position.SHOULDER;
-                    if(i == 3) pos = Item.Position.ARM;
+                if (armor != null) pos = armor.getPosition();
+                else {
+                    if (i == 2) pos = Item.Position.SHOULDER;
+                    if (i == 3) pos = Item.Position.ARM;
                 }
 
-                if(pos == Item.Position.SHOULDER || pos == Item.Position.ARM){
+                if (pos == Item.Position.SHOULDER || pos == Item.Position.ARM) {
                     equipA.add(armorStack).row();
-                }else{
+                } else {
                     microTableA.add(armorStack).row();
                 }
             }
@@ -220,15 +226,15 @@ public class PlayerTrain{
                 armorStack.add(createEquipSlot(armor));
 
                 Item.Position pos = null;
-                if(armor != null) pos = armor.getPosition();
-                else{
-                    if(i == 2) pos = Item.Position.SHOULDER;
-                    if(i == 3) pos = Item.Position.ARM;
+                if (armor != null) pos = armor.getPosition();
+                else {
+                    if (i == 2) pos = Item.Position.SHOULDER;
+                    if (i == 3) pos = Item.Position.ARM;
                 }
 
-                if(pos == Item.Position.SHOULDER || pos == Item.Position.ARM){
+                if (pos == Item.Position.SHOULDER || pos == Item.Position.ARM) {
                     equip.add(armorStack).row();
-                }else{
+                } else {
                     microTable.add(armorStack).row();
                 }
             }
@@ -236,92 +242,209 @@ public class PlayerTrain{
         equip.add(weaponStack).size(32, 32).pad(4f);
 
         equipment.add(equipA);
-        equipment.add(microTableA).padRight(15f);
+        equipment.add(microTableA).padRight(5f);
         equipment.add(equip);
         equipment.add(microTable);
 
         // Scroll
-        if(itemInvenTable == null) return;
-        itemInvenTable.clearChildren();
-        int counter = 0;
-        for (Item i : ((Player)trainee).getInventory()) {
+        if (itemInvenTable != null) {
+            itemInvenTable.clearChildren();
+            int counter = 0;
+            for (Item i : ((Player) trainee).getInventory()) {
+                counter++;
+                Table rowTable = new Table();
+                rowTable.center();
+                rowTable.setTouchable(Touchable.childrenOnly);
+
+                Button button = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[ItemIcon]" + i.getName()))));
+                button.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        equip(i);
+                    }
+                });
+
+                rowTable.add(button).size(48f, 48f).pad(4f);
+
+                itemInvenTable.add(rowTable);
+                if (counter == 5) {
+                    counter = 0;
+                    itemInvenTable.row();
+                }
+            }
+        }
+        // ================== Training ==================== //
+        if (skillTraining != null){
+            skillTraining.clearChildren();
+
+            createBookBar();
+            ScrollPane sp = null;
+
+            if (trainingTable != null) {
+                sp = trainingTable.findActor("SkillLearnScrollPane");
+            }
+
+            if(trainee.getWeapon() == null) {
+                if(sp != null) {
+                    sp.setVisible(false);
+                    if(!((Player)trainee).getLessonLearned().containsKey("Basic Magic Knowledge Book") && ((Player)trainee).hasItem("Basic Magic Knowledge Book")) sp.setVisible(true);
+                }
+            }else{
+                boolean isAdded = false;
+                for(Skill s : trainee.getWeapon().getActiveSkill()){
+                    if(!((Player)trainee).getMoveLearned().containsKey(s.getName())){
+                        String textureName = "[Icon]" + s.getName();
+                        Image moveImage = new Image(Main.getAm().getTexture(textureName));
+                        Label stats = new Label(s.getName(), Main.getAm().getSkin());
+
+                        Table infoGroup = new Table();
+                        infoGroup.setTouchable(Touchable.enabled);
+                        infoGroup.add(moveImage).size(32,32).padRight(10);
+                        infoGroup.left();
+                        infoGroup.add(stats).width(190).height(32).left();
+
+                        String detailText = String.format("CD: %.2fs\nCastSpeed: %.2fs\nCastHalf: %.2fs\nRecover: %.2fs", s.getCooldown(), s.getSkillCastSpeed(), s.getSkillCastNeed(), s.getSkillRecoverTime());
+                        String scaleText = (s.getScale() != null && s.getScale().length > 0) ? "--SCALE--\n" + String.join("\n", s.getScale()): "--SCALE--";
+
+                        infoGroup.addListener(new ClickListener(){
+                            @Override
+                            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                                moveInfo[0].setText(s.getInfo());
+                                moveInfo[1].setText(detailText);
+                                moveInfo[2].setText(scaleText);
+                                for(Label l : moveInfo){
+                                    l.setVisible(true);
+                                }
+                            }
+                            @Override
+                            public void exit(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                                for(Label l : moveInfo){
+                                    l.setVisible(false);
+                                }
+                            }
+                        });
+
+                        Button learnedButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Added"))));
+                        learnedButton.addListener(new ClickListener(){
+                            @Override
+                            public void clicked(InputEvent event, float x, float y) {
+                                learn(s);
+                            }
+                        });
+
+                        skillTraining.add(infoGroup).size(232,32).padRight(16);
+                        skillTraining.add(learnedButton).size(32,32).row();
+
+                        if(!isAdded) isAdded = true;
+                    }
+                }
+                if(sp != null) sp.setVisible(isAdded);
+            }
+        }
+
+        // =================== SHOP ======================== //
+        if(sell != null){
+            sell.clearChildren();
+            for (String name : itemChosen.keySet()) {
+                // Create a row
+                Table rowTable = new Table();
+                rowTable.center();
+                rowTable.setTouchable(Touchable.childrenOnly);
+                rowTable.defaults().size(32,32);
+
+                //Create an icon
+                String textureName = name.split("#")[0];
+                Image button = new Image(Main.getAm().getTexture("[ItemIcon]" + textureName));
+                button.addListener(new ClickListener(){
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        itemChosen.remove(name);
+                        refresh();
+                    }
+                });
+
+                rowTable.add(button).size(32, 32).pad(4f).padRight(30f);
+
+                //Create
+                Label currentPrice = new Label(Integer.toString(itemChosen.get(name)), Main.getAm().getSkin());
+                currentPrice.setAlignment(Align.center);
+
+                rowTable.add(currentPrice).width(32).center();
+
+                //Apply to sell table
+                sell.add(rowTable);
+                sell.row();
+            }
+            refreshInventory();
+        }
+    }
+    private void refreshInventory(){
+        shopInventory.clearChildren();
+        int counter = 0, coordinate = 0;
+
+        for (Item i : ((Player) trainee).getInventory()) {
             counter++;
             Table rowTable = new Table();
             rowTable.center();
             rowTable.setTouchable(Touchable.childrenOnly);
 
-            Button button = new ImageButton( new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[ItemIcon]"+i.getName()))));
+            String name = "[ItemIcon]" + i.getName();
+            Button button = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(name))));
+            int finalCoordinate = coordinate;
             button.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    equip(i);
+                    if(itemChosen.containsKey(i.getName() + "#" + finalCoordinate)) return;
+
+                    int price = allItemPrice.get(i.getName());
+
+                    int buffer = 0;
+                    switch(currentPanel.getName()){
+                        case "Mart":
+                            if(i.hasSpecial(Item.Special.CRAP)){
+                                buffer = 2;
+                            }
+                            break;
+                        case "Blacksmith":
+                            if(i.hasSpecial(Item.Special.PROTECT)){
+                                buffer = 5;
+                            }else if(i.hasSpecial(Item.Special.ATTACK)){
+                                buffer = 2;
+                            }
+                            break;
+                        case "MagicShop":
+                            if(i.hasSpecial(Item.Special.MAGIC)){
+                                buffer = 4;
+                            }
+                            break;
+                    }
+                    price += buffer;
+
+                    itemChosen.put(i.getName() + "#" + finalCoordinate, price);
+                    refresh();
                 }
             });
 
             rowTable.add(button).size(48f, 48f).pad(4f);
 
-            itemInvenTable.add(rowTable);
-            if(counter == 5){
+            shopInventory.add(rowTable);
+            if (counter == 5) {
                 counter = 0;
-                itemInvenTable.row();
+                shopInventory.row();
             }
+            coordinate++;
         }
+        refreshTotalGold();
+    }
 
-        // ================== Training ==================== //
-        if(skillTraining == null) return;
-
-        skillTraining.clearChildren();
-
-        createBookBar();
-
-        if(trainee.getWeapon() == null) return;
-        for(Skill s : trainee.getWeapon().getActiveSkill()){
-            if(!((Player)trainee).getMoveLearned().containsKey(s.getName())){
-                String textureName = "[Icon]" + s.getName();
-                Image moveImage = new Image(Main.getAm().getTexture(textureName));
-                Label stats = new Label(s.getName(), Main.getAm().getSkin());
-
-                Table infoGroup = new Table();
-                infoGroup.setTouchable(Touchable.enabled);
-                infoGroup.add(moveImage).size(32,32).padRight(10);
-                infoGroup.left();
-                infoGroup.add(stats).width(190).height(32).left();
-
-                String detailText = String.format("CD: %.2fs\nCastSpeed: %.2fs\nCastHalf: %.2fs\nRecover: %.2fs", s.getCooldown(), s.getSkillCastSpeed(), s.getSkillCastNeed(), s.getSkillRecoverTime());
-                String scaleText = (s.getScale() != null && s.getScale().length > 0) ? "--SCALE--\n" + String.join("\n", s.getScale()): "--SCALE--";
-
-                infoGroup.addListener(new ClickListener(){
-                    @Override
-                    public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                        moveInfo[0].setText(s.getInfo());
-                        moveInfo[1].setText(detailText);
-                        moveInfo[2].setText(scaleText);
-                        for(Label l : moveInfo){
-                            l.setVisible(true);
-                        }
-                    }
-                    @Override
-                    public void exit(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                        for(Label l : moveInfo){
-                            l.setVisible(false);
-                        }
-                    }
-                });
-
-
-
-
-                Button learnedButton = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Added"))));
-                learnedButton.addListener(new ClickListener(){
-                    @Override
-                    public void clicked(InputEvent event, float x, float y) {
-                        learn(s);
-                    }
-                });
-
-                skillTraining.add(infoGroup).size(232,32).padRight(16);
-                skillTraining.add(learnedButton).size(32,32).row();
+    private void refreshTotalGold(){
+        if(shopTable != null){
+            long total = 0;
+            for(int price : itemChosen.values()){
+                total += price;
             }
+            Actor a = shopTable.findActor("TotalGold");
+            ((Label)a).setText("Total: " + total);
         }
     }
 
@@ -497,22 +620,249 @@ public class PlayerTrain{
         return panel;
     }
 
+    private Button createShopButton(Table table, ScrollPane pane,String textureName){
+        Button button = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(textureName))));
+        button.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                table.setVisible(!table.isVisible());
+                if(table.isVisible() && pane.isVisible()) pane.setVisible(false);
+                currentPanel = table;
+            }
+        });
+
+        return button;
+    }
+
+    private Button createShopButton(Table table, Table pane,String textureName){
+        Button button = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture(textureName))));
+        button.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                table.setVisible(!table.isVisible());
+                if(table.isVisible() && pane.isVisible()) pane.setVisible(false);
+                currentPanel = table;
+                Stack tab = shopTable.findActor("RightScreenOfShopPanel");
+                for(Actor a : tab.getChildren()){
+                    if(a != table) a.setVisible(false);
+                }
+            }
+        });
+
+        return button;
+    }
+
+    private void createMartBuy(Table buy, Table option, ScrollPane scrollPane){
+        buy.top();
+        buy.setVisible(false);
+
+        createMartOption(buy, sellPanel, option);
+
+        Button back = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Back"))));
+        back.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                buy.setVisible(!buy.isVisible());
+                option.setVisible(!option.isVisible());
+            }
+        });
+
+        buy.add(back).size(80f, 40f).pad(-10,30,10,-10).right().row();
+        buy.add(scrollPane).height(160).padLeft(10);
+    }
+
     private Table createShopPanel() {
         Table panel = createSmallTable("ShopTable");
 
         // Create sub screen
         Stack rightScreen = new Stack();
+        rightScreen.setName("RightScreenOfShopPanel");
         rightScreen.setTouchable(Touchable.childrenOnly);
         rightScreen.setSize(100,100);
-        rightScreen.setVisible(false);
+        rightScreen.setVisible(true);
 
         // --- Create Shop Table
-        Table shopTable = new Table();
-        shopTable.top().center();
-        shopTable.defaults().padBottom(8f).growX();
-
         Label currentG = new Label("Current Gold: " + ((Player) trainee).getGold(), Main.getAm().getSkin());
-        String[] shopItems = Main.json.fromJson(Pattern.ShopPattern.class, Gdx.files.internal("Json/TrainingStuff/Pattern/HarthShopPattern.json")).getName();
+        currentG.setName("Gold");
+        Table martTable = createMarketTable(currentG, "Json/TrainingStuff/Pattern/HarthShopPattern.json");
+        Table blacksmithTable = createMarketTable(currentG, "Json/TrainingStuff/Pattern/HarthBlacksmithPattern.json");
+        Table magicShopTable = createMarketTable(currentG, "Json/TrainingStuff/Pattern/HarthMagicShopPattern.json");
+
+        ScrollPane scrollPaneM = createScrollPane(martTable, "Mart");
+        scrollPaneM.setVisible(true);
+
+        ScrollPane scrollPaneB = createScrollPane(blacksmithTable, "Blacksmith");
+        scrollPaneB.setVisible(true);
+
+        ScrollPane scrollPaneMS = createScrollPane(magicShopTable, "MagicShop");
+        scrollPaneMS.setVisible(true);
+
+        // --- Create mart option (Buy or Sell)
+        sellPanel = createMartSell();
+
+        //Mart
+        Table martBuy = new Table();
+        Table martOption = new Table();
+        martOption.setName("Mart");
+        createMartBuy(martBuy, martOption, scrollPaneM);
+
+        //Blacksmith
+        Table blacksmithBuy = new Table();
+        Table blacksmithOption = new Table();
+        blacksmithOption.setName("Blacksmith");
+        createMartBuy(blacksmithBuy, blacksmithOption, scrollPaneB);
+
+        //Magic shop
+        Table magicShopBuy = new Table();
+        Table magicShopOption = new Table();
+        magicShopOption.setName("MagicShop");
+        createMartBuy(magicShopBuy, magicShopOption, scrollPaneMS);
+
+        rightScreen.add(sellPanel);
+
+        rightScreen.add(martOption);
+        rightScreen.add(martBuy);
+
+        rightScreen.add(blacksmithOption);
+        rightScreen.add(blacksmithBuy);
+
+        rightScreen.add(magicShopOption);
+        rightScreen.add(magicShopBuy);
+
+
+        // --- Create Button
+        Table itemButton = new Table();
+        itemButton.defaults().padTop(10f).size(80f, 40f);
+        itemButton.setName("ShopButtonName");
+
+        Button itemButtonM = createShopButton(martOption, martBuy,"[Button]Mart");
+        Button itemButtonB = createShopButton(blacksmithOption, blacksmithBuy,"[Button]Blacksmith");
+        Button itemButtonMS = createShopButton(magicShopOption, magicShopBuy,"[Button]MagicShop");
+
+        itemButton.add(itemButtonM).row();
+        itemButton.add(itemButtonB).row();
+        itemButton.add(itemButtonMS).row();
+
+        panel.add(itemButton).width(80f).top().padRight(12f);
+        panel.add(rightScreen).size(190f, 280f).expandY().top().row();
+        panel.add(currentG).width(100).padLeft(-20);
+
+        return panel;
+    }
+
+    private Table createMartSell(){
+        Table panel = createSmallTable("MartSell");
+        panel.setVisible(false);
+        panel.pad(0);
+        panel.defaults().padTop(10).padLeft(10);
+
+        Button back = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Back"))));
+        back.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                panel.setVisible(!panel.isVisible());
+                currentPanel.setVisible(!currentPanel.isVisible());
+                itemChosen.clear();
+                refresh();
+            }
+        });
+
+        panel.add(back).size(80f, 40f).pad(-10, 10, 10, 0).right().colspan(2).row();
+
+        // Create sell table
+        sell = new Table();
+        sell.center().top();
+        shopInventory = new Table();
+        shopInventory.top().left();
+        shopInventory.defaults().left().top();
+        refresh();
+
+        Button confirm = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]ConfirmSell"))));
+        confirm.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                // Gold gain
+                int total = 0;
+                for(int price : itemChosen.values()){
+                    total += price;
+                }
+
+                ((Player)trainee).setGold(((Player)trainee).getGold() + total);
+                Actor label = shopTable.findActor("Gold");
+                if(label != null) ((Label)label).setText("Current Gold: " + ((Player) trainee).getGold());
+
+                // Remove item from inventory
+                java.util.List<Item> inventory = ((Player)trainee).getInventory();
+                for(int i = inventory.size() - 1; i >= 0; i--){
+                    Item item = inventory.get(i);
+                    String name = item.getName() + "#" + i;
+                    if(itemChosen.containsKey(name)){
+                        inventory.remove(i);
+                        itemChosen.remove(name);
+                    }
+                }
+
+                itemChosen.clear();
+                refresh();
+            }
+        });
+        ScrollPane selling = createScrollPane(sell, "Selling");
+        selling.setVisible(true);
+
+        ScrollPane inv = createScrollPane(shopInventory, "Selling");
+        inv.setVisible(true);
+
+        panel.add(selling).size(170,150).colspan(2).row();
+
+        Label label = new Label("Total: 0", Main.getAm().getSkin());
+        label.setName("TotalGold");
+        label.setWrap(true);
+
+        panel.add(label).size(80f, 40f).left().padRight(5);
+        panel.add(confirm).size(80f, 40f).right().row();
+
+        panel.add(inv).size(170,125).right().colspan(2).row();
+
+        return panel;
+    }
+
+    private void createMartOption(Table buyMart, Table sellMart, Table option){
+        option.center().top();
+        option.defaults().padTop(15f);
+        option.setVisible(false);
+
+        Button buy = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Buy"))));
+        buy.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                buyMart.setVisible(!buyMart.isVisible());
+                option.setVisible(!buyMart.isVisible());
+                itemChosen.clear();
+                refresh();
+            }
+        });
+
+        Button sell = new ImageButton(new TextureRegionDrawable(new TextureRegion(Main.getAm().getTexture("[Button]Sell"))));
+        sell.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                sellMart.setVisible(!sellMart.isVisible());
+                option.setVisible(!sellMart.isVisible());
+                itemChosen.clear();
+                refresh();
+            }
+        });
+
+        option.add(buy).padTop(45).row();
+        option.add(sell).row();
+    }
+
+    private Table createMarketTable(Label currentG, String filePath){
+        Table shopTable = new Table();
+        shopTable.center().top();
+        shopTable.defaults().top().padBottom(8f).growX();
+
+        String[] shopItems = Main.json.fromJson(Pattern.ShopPattern.class, Gdx.files.internal(filePath)).getName();
         for (String rawItem : shopItems) {
             String[] splitting = rawItem.split("#");
             if (splitting.length < 3) continue;
@@ -544,27 +894,17 @@ public class PlayerTrain{
 
             shopTable.add(rowTable).row();
         }
+        return shopTable;
+    }
 
-        ScrollPane scrollPane = new ScrollPane(shopTable, Main.getAm().getSkin());
+    private ScrollPane createScrollPane(Table table, String name){
+        ScrollPane scrollPane = new ScrollPane(table, Main.getAm().getScrollPaneStyle());
+        scrollPane.setName(name + "ScrollPane");
         scrollPane.setScrollingDisabled(true, false);
         scrollPane.setFadeScrollBars(false);
         scrollPane.setOverscroll(false, false);
-
-        rightScreen.add(scrollPane);
-
-        Button itemButton = new ImageButton(new TextureRegionDrawable( new TextureRegion(Main.getAm().getTexture("[Button]Confirm"))));
-        itemButton.addListener(new ClickListener(){
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                rightScreen.setVisible(!rightScreen.isVisible());
-            }
-        });
-
-        panel.add(itemButton).size(80f, 40f).top().padRight(12f);
-        panel.add(rightScreen).size(190f, 280f).expandY().top().row();
-        panel.add(currentG);
-
-        return panel;
+        scrollPane.setVisible(false);
+        return scrollPane;
     }
 
     private void bought(String type, String name, int price, Label currentG){
@@ -750,31 +1090,28 @@ public class PlayerTrain{
             }
         }
 
-            tempLabelTable.setSize(150,150);
-            panel.add(tempLabelTable).padLeft(20).top().row();
+        tempLabelTable.setSize(150,150);
+        panel.add(tempLabelTable).padLeft(20).top().row();
 
-            skillTraining = createSmallTable("SkillTraining");
-            skillTraining.setVisible(true);
-            skillTraining.defaults().align(Align.left).size(32,32).padBottom(10);
+        skillTraining = createSmallTable("SkillTraining");
+        skillTraining.setVisible(true);
+        skillTraining.defaults().align(Align.left).size(32,32).padBottom(10);
 
-            refresh();
-            skillTraining.pad(10,10,10,10);
-            skillTraining.align(Align.topLeft);
-            ScrollPane scrollPane = new ScrollPane(skillTraining, Main.getAm().getSkin());
-            scrollPane.setScrollingDisabled(true, false);
-            scrollPane.setFadeScrollBars(false);
-            scrollPane.setOverscroll(false, false);
+        refresh();
+        skillTraining.pad(10,10,10,10);
+        skillTraining.align(Align.topLeft);
+        ScrollPane scrollPane = createScrollPane(skillTraining, "SkillLearn");
 
-            panel.add(scrollPane).expandX().size(300,128).colspan(2).row();
+        panel.add(scrollPane).expandX().size(300,128).colspan(2).row();
 
-            for(int i = 0; i < moveInfo.length;i ++){
-                moveInfo[i] = new Label("", Main.getAm().getSkin());
-                moveInfo[i].setWrap(true);
-                moveInfo[i].setVisible(false);
-            }
-            panel.add(moveInfo[0]).size(300,64).colspan(2).top().right().align(Align.left).row();
-            panel.add(moveInfo[1]).width(150).align(Align.topLeft);
-            panel.add(moveInfo[2]).width(150).align(Align.left).top();
+        for(int i = 0; i < moveInfo.length;i ++){
+            moveInfo[i] = new Label("", Main.getAm().getSkin());
+            moveInfo[i].setWrap(true);
+            moveInfo[i].setVisible(false);
+        }
+        panel.add(moveInfo[0]).size(300,64).colspan(2).top().right().align(Align.left).row();
+        panel.add(moveInfo[1]).width(150).align(Align.topLeft);
+        panel.add(moveInfo[2]).width(150).align(Align.left).top();
 
         return panel;
     }
@@ -793,7 +1130,7 @@ public class PlayerTrain{
         actionButton[0].addListener(new ClickListener(){
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                textureIndex = 1;
+                textureIndex = 2;
                 turnDown(0);
             }
         });
@@ -812,7 +1149,7 @@ public class PlayerTrain{
         actionButton[2].addListener(new ClickListener(){
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                textureIndex = 1;
+                textureIndex = 4;
                 turnDown(2);
             }
         });
@@ -822,7 +1159,7 @@ public class PlayerTrain{
         actionButton[3].addListener(new ClickListener(){
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                textureIndex = 1;
+                textureIndex = 3;
                 turnDown(3);
             }
         });

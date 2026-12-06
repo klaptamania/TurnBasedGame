@@ -7,5 +7,5 @@
   "poise":  10,
   "magicalDef": 15,
   "position": "SHOULDER",
-  "special": ["CLOAK", "SECOND"]
+  "special": ["CLOAK", "SECOND", "MAGIC"]
 }

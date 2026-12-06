@@ -1,0 +1,10 @@
+{
+  "name": "Square Helmet",
+  "requiredCon": 5,
+  "requiredDex": 0,
+  "requiredInt": 0,
+  "physicalDef": 4,
+  "poise":  5,
+  "position": "HEAD",
+  "special": "PROTECT"
+}

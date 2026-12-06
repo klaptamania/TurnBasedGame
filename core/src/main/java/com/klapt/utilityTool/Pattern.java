@@ -16,6 +16,7 @@ import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 
 public class Pattern {
@@ -113,5 +114,10 @@ public class Pattern {
         @Getter
         String[] name;
         public ShopPattern() {}
+    }
+    public static class ItemPrice{
+        @Getter
+        HashMap<String, Integer> price;
+        public ItemPrice(){}
     }
 }

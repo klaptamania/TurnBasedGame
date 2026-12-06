@@ -6,5 +6,5 @@
   "physicalDef": 1,
   "magicalDef": 5,
   "position": "HEAD",
-  "special": "TALL"
+  "special": ["TALL", "MAGIC"]
 }

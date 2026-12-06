@@ -3,5 +3,6 @@
   "requiredInt": 2,
   "type": "SkillBook",
   "position": "NONE",
-  "intScale": "Know how to train intelligence"
+  "intScale": "Know how to train intelligence",
+  "special": "MAGIC"
 }
