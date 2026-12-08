@@ -1,0 +1,18 @@
+[
+  {
+    "name": "",
+    "chance": 0.5,
+    "condition": "OUTSIDE",
+    "textureName": [
+      "[BG]Trainning"
+    ]
+  },
+  {
+    "name": "",
+    "chance": 1,
+    "condition": "OUTSIDE",
+    "textureName": [
+      "[BG]Trainning"
+    ]
+  }
+]
