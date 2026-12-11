@@ -20,6 +20,7 @@ import com.klapt.entity.EntityBehavior;
 import com.klapt.factory.EntityFactory;
 import com.klapt.main.screen.GameScreen;
 import com.klapt.main.Main;
+import com.klapt.model.Status;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
 import com.klapt.rendering.EntityRenderer;
@@ -167,9 +168,11 @@ public class CombatManager {
             stage.addActor(statusTable);
         }
 
-        for(String status : entity.getStatus().keySet()){
+        for(String statusName : entity.getStatus().keySet()){
+            Status status = entity.getStatus().get(statusName);
+
             String str = "%s : %.2f";
-            Label statusLabel = new Label(String.format(str, status, entity.getStatus().get(status)), Main.getAm().getSkin());
+            Label statusLabel = new Label(String.format(str, statusName, status.getDuration()), Main.getAm().getSkin());
             statusTable.add(statusLabel).left();
             statusTable.row();
         }
@@ -314,7 +317,7 @@ public class CombatManager {
         if (player.isThisState(Entity.State.CASTING) && opponent.isThisState(Entity.State.RECOVERY)) {
             //If opponent recover faster than player casting
             if (oCurrentActionTime <= pCurrentActionTime) {
-                player.setActionTime(pActionTime -oCurrentActionTime);
+                player.setActionTime(pActionTime - oCurrentActionTime);
                 opponent.setActionTime(0);
                 opponent.setCurrentState(Entity.State.IDLE);
                 currentState = CombatState.ENEMY_THINKING;
@@ -324,11 +327,11 @@ public class CombatManager {
             } else { //If player casting faster than opponent recover
                 firstTake = player;
                 secondTake = opponent;
-                opponent.setActionTime(oActionTime - pCastSpeed);
+                opponent.setActionTime(oActionTime - pCurrentActionTime);
                 player.setActionTime((pSkill != null) ? pSkill.getSkillRecoverTime(player) : 1.0f);
-                EntityBehavior.statusProcessing(opponent, pCastSpeed);
-                EntityBehavior.statusProcessing(player, pCastSpeed);
-                reduceCooldown(pCastSpeed);
+                EntityBehavior.statusProcessing(opponent, pCurrentActionTime);
+                EntityBehavior.statusProcessing(player, pCurrentActionTime);
+                reduceCooldown(pCurrentActionTime);
                 isTurnPrepared = true;
             }
             Gdx.app.log("CHECKING RECOVER", String.format("Player actionTime: %f, Opponent actionTime: %f\n", player.getActionTime(), opponent.getActionTime()));
@@ -349,11 +352,11 @@ public class CombatManager {
             } else {
                 firstTake = opponent;
                 secondTake = player;
-                player.setActionTime(pActionTime - oCastSpeed);
+                player.setActionTime(pActionTime - oCurrentActionTime);
                 opponent.setActionTime((oSkill != null) ? oSkill.getSkillRecoverTime(opponent) : 1.0f);
-                reduceCooldown(oCastSpeed);
-                EntityBehavior.statusProcessing(player, oCastSpeed);
-                EntityBehavior.statusProcessing(opponent, oCastSpeed);
+                reduceCooldown(oCurrentActionTime);
+                EntityBehavior.statusProcessing(player, oCurrentActionTime);
+                EntityBehavior.statusProcessing(opponent, oCurrentActionTime);
                 isTurnPrepared = true;
             }
             Gdx.app.log("CHECKING RECOVER", String.format("Player actionTime: %f, Opponent actionTime: %f\n", player.getActionTime(), opponent.getActionTime()));
@@ -377,18 +380,20 @@ public class CombatManager {
             progress2 = true;
             if (second.isThisState(Entity.State.CASTING) && second.isAlive()) {
                 Move sMove = EntityBehavior.getSkillFromMove(second);
-                if(second.getCurrentPoise() <= 0){
+                //Get skill
+                Move s = EntityBehavior.getSkillFromMove(second);
+                float fullTime = s.getSkillCastSpeed(second) - second.getActionTime();
+
+
+                if(second.getCurrentPoise() <= 0 && fullTime < s.getSkillCastNeed(second)){
                     EntityBehavior.breakPoisePenalty(second);
                     Gdx.app.log("POISE BREAK", second.getName() + '\n');
                     sMove.startCD();
                 }else{
-                    Move s = EntityBehavior.getSkillFromMove(second);
-
                     if(second.containStatus("SILENCE")){
                         s.startCD();
                         second.setCastSkill(false);
                     }else{
-                        float fullTime = s.getSkillCastSpeed(second) - second.getActionTime();
                         System.out.printf("[TEST] Time: %f | CurrentTime: %f\n", s.getSkillCastSpeed(second), fullTime);
                         if (fullTime >= s.getSkillCastNeed(second) && first.getCurrentAction().type()!= CombatAction.ActionType.WAITING) {
                             if(fullTime < s.getSkillCastSpeed(second)){
@@ -469,7 +474,8 @@ public class CombatManager {
                 if(action.index() == -1){
                     break;
                 }else if(action.index() == -2){
-                    entity.addStatusCondition("Blocking", Move.getBlockSkill().getCooldown());
+                    Status status = new Status(Move.getBlockSkill().getCooldown(), 1, null, null);
+                    entity.addStatusCondition("Blocking", status);
                 }
                 break;
         }

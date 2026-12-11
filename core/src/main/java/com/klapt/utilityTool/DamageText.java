@@ -48,16 +48,22 @@ public class DamageText {
     }
 
     public static void createDamageText(int damage, DamageText.TypeText type, float x, float y){
-        String color = switch (type) {
-            case TypeText.NORMAL -> "#ffffff"; //White
-            case TypeText.CRIT -> "#ff0000"; //Red
-            case TypeText.HEAL -> "#0dff00"; //Green
-            case TypeText.BLEED -> "#420000"; //Dark Red
-            case TypeText.IGNITED -> "#ffba3c"; //Orange
-            case TypeText.PARALYZE -> "#00FFFF"; //Light blue
-            case TypeText.SEVERED_BLEED -> "#420000"; //Light blue
-            case TypeText.PHYSICAL -> "#3f3f3f"; //Light blue
-        };
+        String color;
+        if(type == null){
+            if(damage <= 0) return;
+            color = "#ffffff";
+        }else{
+            color = switch (type) {
+                case TypeText.NORMAL -> "#ffffff"; //White
+                case TypeText.CRIT -> "#ff0000"; //Red
+                case TypeText.HEAL -> "#0dff00"; //Green
+                case TypeText.BLEED -> "#b34646"; //Dark Red
+                case TypeText.IGNITED -> "#ffba3c"; //Orange
+                case TypeText.PARALYZE -> "#00FFFF"; //Light blue
+                case TypeText.SEVERED_BLEED -> "#420000"; //Light blue
+                case TypeText.PHYSICAL -> "#6f6f6f"; //Light blue
+            };
+        }
         TextDamageRenderer.damageTexts.add(new DamageText(Integer.toString(damage), x, y, color));
     }
 

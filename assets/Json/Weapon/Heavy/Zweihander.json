@@ -8,7 +8,7 @@
   "strScale": "A+",
   "type": "Heavy",
   "activeSkillPath": [
-    "Json/Skill/ACTIVE_WEAPON_Thrust.json"
+    "Json/Skill/PHYSIC_ACTIVE_Thrust.json"
   ],
   "position": "WEAPON"
 }

@@ -14,7 +14,7 @@ public class AnimationHolder {
         // Load Bleed Animation
         container.put("BLEED", new Animation<>(frameDuration, loadFrames("[Sheet]Bleed")));
         container.put("SEVERED_BLEED", new Animation<>(frameDuration, loadFrames("[Sheet]SeveredBleed")));
-        container.put("FIRE_BALL", new Animation<>(frameDuration, loadFrames("[Sheet]FireBall")));
+        container.put("FIREBALL", new Animation<>(frameDuration, loadFrames("[Sheet]FireBall")));
         container.put("DODGE", new Animation<>(frameDuration, loadFrames("[Sheet]Dodge")));
         container.put("SELF_HEAL", new Animation<>(frameDuration, loadFrames("[Sheet]SelfHeal")));
         container.put("IGNITED", new Animation<>(frameDuration, loadFrames("[Sheet]Ignited")));

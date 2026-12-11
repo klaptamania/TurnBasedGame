@@ -1,0 +1,23 @@
+{
+  "name": "Penetrate Arrow",
+  "duration": 0,
+  "chance": 100,
+  "damage": 5,
+  "cooldown": 1.5,
+  "skillCastSpeed": 1.27,
+  "skillCastNeed": 0.75,
+  "skillRecoverTime": 0.1,
+  "poiseBreak": 100,
+  "cost": 15,
+  "type": "Skill",
+  "info": "Fire an armor-piercing arrow",
+  "scale" : [
+    "STR A+",
+    "DEX A+"
+  ],
+  "effects": [
+    {"type": "PHYSICAL_DAMAGE", "multiplier": 1.7, "typeText":  "PHYSICAL", "hex": "#b0b0b0", "isCrit":  true, "isPiercing": true},
+    {"type": "SEVERED", "status": "BLEED", "percentMaxHp": 0.14, "typeText":  "SEVERED_BLEED"},
+    {"type": "APPLY_STATUS", "percentMaxHp": 0.05, "duration": 1.5, "status": "BLEED", "statusText": "%s lost %d HP from BLEEDING (%.2f secs)\n", "typeText":  "BLEED"}
+  ]
+}

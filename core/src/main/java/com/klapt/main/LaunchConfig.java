@@ -9,4 +9,5 @@ public class LaunchConfig {
     public int fps = 60;
     public float masterVolume = 0.8f;
     public String lang = "ENG";
+    public String mode;
 }

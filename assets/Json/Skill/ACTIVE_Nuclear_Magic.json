@@ -9,5 +9,8 @@
   "skillRecoverTime": 0.37,
   "poiseBreak": 8,
   "cost": 15,
-  "type": "Skill"
+  "type": "Skill",
+  "effects": [
+    {"type": "MAGIC_DAMAGE", "multiplier": 5000.2, "typeText":  "IGNITED", "hex": "#ffaf18"}
+  ]
 }

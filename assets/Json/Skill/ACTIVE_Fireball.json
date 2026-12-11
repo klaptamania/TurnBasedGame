@@ -9,5 +9,10 @@
   "skillRecoverTime": 0.37,
   "poiseBreak": 8,
   "cost": 15,
-  "type": "Skill"
+  "type": "Skill",
+  "effects": [
+    {"type": "MAGIC_DAMAGE", "multiplier": 1.2, "typeText":  "IGNITED", "hex": "#ffaf18"},
+    {"type": "SEVERED", "status": "IGNITED", "percentMaxHp": 0.16, "typeText":  "IGNITED"},
+    {"type": "APPLY_STATUS", "percentMaxHp": 0.08, "duration": 1.9, "status": "IGNITED", "statusText": "%s lost %d HP from FIRE (%.2f secs)\n"}
+  ]
 }

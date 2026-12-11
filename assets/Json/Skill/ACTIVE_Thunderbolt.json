@@ -3,11 +3,16 @@
   "duration": 7.2,
   "chance": 100,
   "damage": 30,
-  "cooldown": 3,
+  "cooldown": 0,
   "skillCastSpeed": 1.4,
   "skillCastNeed": 0.15,
   "skillRecoverTime": 0.45,
   "poiseBreak": 14,
-  "cost": 45,
-  "type": "Skill"
+  "cost": 1,
+  "type": "Skill",
+  "effects": [
+    {"type": "MAGIC_DAMAGE", "multiplier": 1.2, "typeText":  "PARALYZE", "hex": "#18fffe"},
+    {"type": "SEVERED", "status": "PARALYZED", "percentMaxHp": 0.10, "typeText":  "PARALYZE"},
+    {"type": "APPLY_STATUS", "percentMaxHp": 0, "duration": 1.2, "status": "PARALYZED", "statusText": "%s lost %d HP from FIRE (%.2f secs)\n"}
+  ]
 }

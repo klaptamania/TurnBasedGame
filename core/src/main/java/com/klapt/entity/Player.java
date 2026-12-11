@@ -149,6 +149,7 @@ public class Player extends Entity{
         return skillPool;
     }
 
+    @Override
     public Player clone() {
         Player copy = new Player();
 

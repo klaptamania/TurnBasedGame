@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Json;
 import com.klapt.main.screen.GameScreen;
 import com.klapt.main.screen.PrologueScreen;
+import com.klapt.manager.CombatManager;
 import com.klapt.rendering.TextDamageRenderer;
 import com.klapt.utilityTool.*;
 import lombok.Getter;
@@ -35,7 +36,14 @@ public class Main extends Game {
         TextDamageRenderer.loadFont(new Color(255, 255, 255, 1));
         json.setIgnoreUnknownFields(true);
 
-        setScreen(new PrologueScreen(this));
+        switch(cfg.mode){
+            case "Normal":
+                setScreen(new PrologueScreen(this));
+                break;
+            case "Debug":
+                setScreen(new GameScreen(this));
+                break;
+        }
 
         Pattern.loadAll();
     }

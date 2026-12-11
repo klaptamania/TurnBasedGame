@@ -6,6 +6,7 @@ import com.klapt.equipment.Item;
 import com.klapt.interfacePack.Gacha;
 import com.klapt.main.Main;
 import com.klapt.manager.CombatAction;
+import com.klapt.model.Status;
 import com.klapt.movement.Move;
 import com.klapt.skill.Skill;
 import com.klapt.utilityTool.UtilityTools;
@@ -55,6 +56,8 @@ public class Entity implements Gacha {
 
     String race;
 
+    float statusTimer;
+
     //================Equipment=================//
     Item weapon;
 
@@ -65,7 +68,7 @@ public class Entity implements Gacha {
     Skill passive;
     List<Skill> activeSkill = new ArrayList<>();
     List<Move> moveSet = new ArrayList<>();
-    HashMap<String, Float> status = new HashMap<>();
+    HashMap<String, Status> status = new HashMap<>();
     List<String> removeKeySet = new ArrayList<>();
 
     //===============Animation==================//
@@ -149,8 +152,8 @@ public class Entity implements Gacha {
 
     public void resetActionTime() {actionTime = 0;}
 
-    public void addStatusCondition(String name, float duration) {
-        status.put(name, duration);
+    public void addStatusCondition(String name, Status stat) {
+        status.put(name, stat);
     }
 
     public boolean isRemoval() {

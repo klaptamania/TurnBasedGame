@@ -299,8 +299,8 @@ public class CharacterChoosing extends Table {
 
     private void create(){
         this.trainee = EntityFactory.generate();
-        if(!trainee.containSkill("Nuclear Magic")){
-            trainee.addSkill("ACTIVE_Nuclear_Magic");
+        if(!trainee.containSkill("Penetrate Arrow")){
+            trainee.addSkill("PHYSIC_ACTIVE_PenetrateArrow");
         }
         if(!trainee.containMove("Straight Punch")){
             trainee.addMove("Straight_Punch");

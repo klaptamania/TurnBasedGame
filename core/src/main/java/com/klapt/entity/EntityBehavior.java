@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.klapt.equipment.EquipmentBehaviour;
 import com.klapt.main.screen.GameScreen;
 import com.klapt.manager.CombatAction;
+import com.klapt.model.Status;
 import com.klapt.movement.Move;
 import com.klapt.rendering.EffectRenderer;
 import com.klapt.rendering.EntityRenderer;
@@ -60,7 +61,7 @@ public class EntityBehavior {
             offsetA = GameScreen.imageTile;
         }else offsetD = GameScreen.imageTile;
 
-        user = MoveManager.activeReflection(user, receiver);
+        user = MoveManager.haveReflection(user, receiver);
 
         if(user != current){
             if(isAllyTurn){
@@ -118,43 +119,44 @@ public class EntityBehavior {
     }
 
     public static void statusProcessing(Entity entity, float timePassing){
-        HashMap<String, Float> status = entity.getStatus();
+
+        float entityTimer = entity.getStatusTimer() + timePassing;
+        int ticks = (int)(entityTimer/0.5f);
+        entityTimer -= ticks * 0.5f;
+        entity.setStatusTimer(entityTimer);
+
+        for(int i = 0; i < ticks; i++){
+            statusCheck(entity);
+        }
+    }
+
+    private static void statusCheck(Entity entity){
+        HashMap<String, Status> status = entity.getStatus();
 
         if(status.isEmpty() || !entity.isAlive()) return;
 
-
         for(String name : status.keySet()){
             if(!entity.isAlive()) break;
-
+            Status st = status.get(name);
             //Reduce duration
-            float duration = status.get(name) - timePassing;
-            status.put(name, duration);
+            st.decreaseDuration(0.5f);
+            float duration = status.get(name).getDuration();
+
             if(duration <= 0){
                 entity.addRemoveKeySet(name);
             }
             int amount;
             //Process Status
             String[] container = name.split(" ");
+
+            if(st.getText() != null && !st.getText().isEmpty()){
+                amount = Math.round(entity.getMaxHp() * st.getMultiplier());
+                Gdx.app.log("STATUS", String.format(st.getText(), entity.getName(), amount, duration));
+                reduceHP(entity, null, amount, st.getTypeText());
+                EffectRenderer.effectsAnim.add(new Effect(entity.getX(), entity.getY(), container[0]));
+            }
+
             switch(container[0]){
-                case "BLEED":
-                    amount = Math.round(entity.getMaxHp() * 0.03f);
-//                    System.out.println(getName() + " lost " + amount + " due to BLEED (" + duration + " turns left)");
-                    System.out.printf("%s lost %d HP due to BLEED (%.2f secs).\n", entity.getName(), amount, duration);
-                    reduceHP(entity, null,amount, DamageText.TypeText.BLEED);
-
-                    EffectRenderer.effectsAnim.add(new Effect(entity.getX(), entity.getY(), "BLEED"));
-
-                    break;
-                case "STUN":
-                    break;
-                case "IGNITED":
-                    amount = Math.round(entity.getMaxHp() * 0.08f);
-
-                    System.out.printf("%s lost %d HP from FIRE (%.2f secs)\n", entity.getName(), amount, duration);
-                    reduceHP(entity, null,amount, DamageText.TypeText.IGNITED);
-                    EffectRenderer.effectsAnim.add(new Effect(entity.getX(), entity.getY(), "IGNITED"));
-
-                    break;
                 case "STR_BUFFED":
                     if(duration == 0){
                         amount = Integer.parseInt(container[1]);

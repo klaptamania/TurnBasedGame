@@ -10,7 +10,7 @@
     "Json/Move/ShootingArrow.json"
   ],
   "activeSkillPath": [
-    "Json/Skill/ACTIVE_WEAPON_PenetrateArrow.json"
+    "Json/Skill/PHYSIC_ACTIVE_PenetrateArrow.json"
   ],
   "type": "Light",
   "position": "WEAPON"
